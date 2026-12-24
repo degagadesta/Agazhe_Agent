@@ -2,7 +2,7 @@ import { Sparkles, MessageSquare, ShoppingBag, Zap, X } from 'lucide-react';
 
 function WelcomeBanner({ onDismiss }) {
   return (
-    <div className="bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 text-white p-6 rounded-xl shadow-2xl mb-6 relative overflow-hidden">
+    <div className="bg-gradient-to-r from-jiji-green via-jiji-green-dark to-jiji-green text-white p-6 rounded-xl shadow-2xl mb-6 relative overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-10">
         <div className="absolute top-0 left-0 w-32 h-32 bg-white rounded-full -translate-x-16 -translate-y-16"></div>

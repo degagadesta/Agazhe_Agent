@@ -73,10 +73,10 @@ function ChatInterface({ onProductsRecommended, sessionId }) {
     <div className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 animate-fadeIn">
 
       {/* Header */}
-      <div className="header-shimmer text-white p-4">
+      <div className="bg-jiji-green text-white p-4">
         <div className="flex items-center space-x-3">
           <div className="relative">
-            <div className="bg-white/20 p-2 rounded-xl backdrop-blur-sm avatar-ring">
+            <div className="bg-white/20 p-2 rounded-xl backdrop-blur-sm">
               <Bot className="w-5 h-5" />
             </div>
           </div>
@@ -86,15 +86,15 @@ function ChatInterface({ onProductsRecommended, sessionId }) {
               <Sparkles className="w-3.5 h-3.5 text-yellow-200 animate-pulse" />
             </div>
             <div className="flex items-center space-x-1 mt-0.5">
-              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-              <p className="text-xs text-orange-50">Online · Ready to help</p>
+              <div className="w-2 h-2 bg-green-200 rounded-full animate-pulse"></div>
+              <p className="text-xs text-green-50">Online · Ready to help</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Messages */}
-      <div className="h-96 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-orange-50/30 to-white">
+      <div className="h-96 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-gray-50 to-white">
         {messages.map((message, index) => (
           <div
             key={index}
@@ -105,7 +105,7 @@ function ChatInterface({ onProductsRecommended, sessionId }) {
             <div className={`flex space-x-2 max-w-[85%] ${message.role === 'user' ? 'flex-row-reverse space-x-reverse' : ''}`}>
               <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center shadow-md ${
                 message.role === 'user'
-                  ? 'bg-gradient-to-br from-orange-500 to-red-500'
+                  ? 'bg-jiji-green'
                   : 'bg-gradient-to-br from-gray-700 to-gray-900'
               }`}>
                 {message.role === 'user'
@@ -116,7 +116,7 @@ function ChatInterface({ onProductsRecommended, sessionId }) {
               <div>
                 <div className={`rounded-2xl px-3.5 py-2.5 ${
                   message.role === 'user'
-                    ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg shadow-orange-200'
+                    ? 'bg-jiji-green text-white shadow-lg'
                     : 'bg-white text-gray-800 shadow-md border border-gray-100'
                 }`}>
                   <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
@@ -138,9 +138,9 @@ function ChatInterface({ onProductsRecommended, sessionId }) {
               </div>
               <div className="bg-white rounded-2xl px-4 py-3 shadow-md border border-gray-100">
                 <div className="flex space-x-1.5 items-center h-4">
-                  <div className="typing-dot w-2.5 h-2.5 bg-gradient-to-br from-orange-400 to-red-500 rounded-full"></div>
-                  <div className="typing-dot w-2.5 h-2.5 bg-gradient-to-br from-orange-400 to-red-500 rounded-full"></div>
-                  <div className="typing-dot w-2.5 h-2.5 bg-gradient-to-br from-orange-400 to-red-500 rounded-full"></div>
+                  <div className="typing-dot w-2.5 h-2.5 bg-jiji-green rounded-full"></div>
+                  <div className="typing-dot w-2.5 h-2.5 bg-jiji-green rounded-full"></div>
+                  <div className="typing-dot w-2.5 h-2.5 bg-jiji-green rounded-full"></div>
                 </div>
               </div>
             </div>
@@ -154,7 +154,7 @@ function ChatInterface({ onProductsRecommended, sessionId }) {
       {messages.length === 1 && (
         <div className="p-4 bg-white border-t border-gray-100 animate-slideUp">
           <p className="text-sm text-gray-500 mb-3 font-medium flex items-center space-x-1.5">
-            <Sparkles className="w-4 h-4 text-orange-400" />
+            <Sparkles className="w-4 h-4 text-jiji-green" />
             <span>Try asking:</span>
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -163,7 +163,7 @@ function ChatInterface({ onProductsRecommended, sessionId }) {
                 key={index}
                 onClick={() => setInput(question)}
                 style={{ animationDelay: `${index * 60}ms` }}
-                className="chip-hover text-left text-sm p-3 bg-orange-50 hover:bg-orange-100 text-orange-800 rounded-xl border border-orange-200 hover:border-orange-400 transition-all duration-200 hover:scale-[1.02] shadow-sm animate-fadeIn"
+                className="chip-hover text-left text-sm p-3 bg-jiji-green-light hover:bg-green-100 text-gray-800 rounded-xl border border-green-200 hover:border-jiji-green transition-all duration-200 hover:scale-[1.02] shadow-sm animate-fadeIn"
               >
                 {question}
               </button>
@@ -180,13 +180,13 @@ function ChatInterface({ onProductsRecommended, sessionId }) {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask me anything about products..."
-            className="flex-1 px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all duration-200 bg-gray-50 focus:bg-white placeholder-gray-400"
+            className="flex-1 px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-jiji-green focus:border-transparent transition-all duration-200 bg-gray-50 focus:bg-white placeholder-gray-400"
             disabled={isLoading}
           />
           <button
             type="submit"
             disabled={isLoading || !input.trim()}
-            className={`bg-gradient-to-br from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 disabled:from-gray-300 disabled:to-gray-300 text-white px-5 py-3 rounded-xl transition-all duration-200 flex items-center space-x-2 shadow-md hover:shadow-orange-300 hover:scale-105 disabled:scale-100 ${sendAnim ? 'animate-send-pop' : ''}`}
+            className={`bg-jiji-orange hover:bg-jiji-orange-hover disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-5 py-3 rounded-xl transition-all duration-200 flex items-center space-x-2 shadow-md hover:scale-105 disabled:scale-100 ${sendAnim ? 'animate-send-pop' : ''}`}
           >
             {isLoading ? (
               <Loader2 className="w-5 h-5 animate-spin" />

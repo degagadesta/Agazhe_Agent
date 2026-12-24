@@ -472,7 +472,7 @@ function VoicePanel({
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gradient-to-b from-orange-50/30 to-white">
+      <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gradient-to-b from-gray-50 to-white">
         {!isConnected && transcript.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full">
             <Loader className="w-8 h-8 text-orange-400 animate-spin mb-3" />
@@ -483,9 +483,9 @@ function VoicePanel({
           <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm ${
               msg.role === 'user'
-                ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg'
+                ? 'bg-jiji-green text-white shadow-lg'
                 : msg.role === 'system' && msg.action
-                ? 'bg-orange-100 text-orange-800 italic border border-orange-200'
+                ? 'bg-jiji-green-light text-gray-800 italic border border-green-200'
                 : 'bg-white text-gray-800 shadow-md border'
             }`}>
               {msg.text}
@@ -521,7 +521,7 @@ function VoicePanel({
             onClick={isRecording ? stopRecording : startRecording}
             disabled={!isConnected}
             className={`p-5 rounded-full shadow-lg transition hover:scale-110 disabled:opacity-50 ${
-              isRecording ? 'bg-red-500 animate-pulse' : 'bg-gradient-to-br from-orange-500 to-red-500'
+              isRecording ? 'bg-red-500 animate-pulse' : 'bg-jiji-orange'
             }`}
           >
             {isRecording ? <MicOff className="w-7 h-7 text-white" /> : <Mic className="w-7 h-7 text-white" />}
@@ -535,7 +535,7 @@ function VoicePanel({
         <p className="text-center text-xs text-gray-500">
           {isConnected ? (isRecording ? '🎤 Listening...' : 'Tap mic to speak') : status}
         </p>
-        <p className="text-center text-xs text-orange-500 font-medium mt-1">✨ Gemini Voice</p>
+        <p className="text-center text-xs text-jiji-green font-medium mt-1">✨ Gemini Voice</p>
         <p className="text-center text-xs text-gray-400">Products appear on main page</p>
       </div>
     </div>

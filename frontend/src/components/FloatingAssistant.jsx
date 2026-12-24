@@ -41,9 +41,9 @@ function FloatingAssistant({ onNavigate, onAddToCart, onViewProduct, onRemoveFro
       {!showChat && (
         <button
           onClick={() => setShowChat(true)}
-          className="fixed bottom-6 right-6 w-16 h-16 bg-gradient-to-br from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white rounded-full shadow-2xl flex items-center justify-center z-50 transition-all duration-300 hover:scale-110 group"
+          className="fixed bottom-6 right-6 w-14 h-14 bg-jiji-green hover:bg-jiji-green-dark text-white rounded-full shadow-lg flex items-center justify-center z-50 transition-all duration-200 hover:scale-105 group"
         >
-          <Bot className="w-7 h-7 group-hover:animate-bounce" />
+          <Bot className="w-6 h-6" />
         </button>
       )}
     </>

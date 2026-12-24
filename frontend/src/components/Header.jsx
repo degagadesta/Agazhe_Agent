@@ -21,7 +21,7 @@ function Header({ cartItemCount, onCartClick, onSearch, onNavigate }) {
   };
 
   return (
-    <header className="bg-white shadow-md sticky top-0 z-50">
+    <header className="bg-jiji-green shadow-md sticky top-0 z-50">
       <div className="container mx-auto px-4">
 
         {/* ── Single unified row ── */}
@@ -32,12 +32,10 @@ function Header({ cartItemCount, onCartClick, onSearch, onNavigate }) {
             onClick={() => handleNav('home')}
             className="flex items-center space-x-2.5 flex-shrink-0 group"
           >
-            <div className="bg-gradient-to-br from-orange-500 to-red-500 p-2 rounded-lg group-hover:shadow-orange-300 group-hover:shadow-md transition-all duration-200">
-              <Bot className="w-5 h-5 text-white" />
-            </div>
+            
             <div className="text-left">
-              <p className="text-lg font-bold text-gray-800 leading-none">Agazhe</p>
-              <p className="text-[10px] text-gray-400 leading-none mt-0.5">AI Shopping</p>
+              <p className="text-xl font-bold text-white leading-none">Jiji</p>
+              <p className="text-[10px] text-white/80 leading-none mt-0.5">Ethiopia</p>
             </div>
           </button>
 
@@ -47,8 +45,8 @@ function Header({ cartItemCount, onCartClick, onSearch, onNavigate }) {
               onClick={() => handleNav('home')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
                 activeNav === 'home'
-                  ? 'bg-orange-50 text-orange-600'
-                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                  ? 'bg-white/20 text-white'
+                  : 'text-white/80 hover:bg-white/10 hover:text-white'
               }`}
             >
               <Home className="w-4 h-4" />
@@ -58,8 +56,8 @@ function Header({ cartItemCount, onCartClick, onSearch, onNavigate }) {
               onClick={() => handleNav('products')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
                 activeNav === 'products'
-                  ? 'bg-orange-50 text-orange-600'
-                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                  ? 'bg-white/20 text-white'
+                  : 'text-white/80 hover:bg-white/10 hover:text-white'
               }`}
             >
               <Grid className="w-4 h-4" />
@@ -74,12 +72,12 @@ function Header({ cartItemCount, onCartClick, onSearch, onNavigate }) {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search for products..."
-                className="flex-1 px-4 py-2 text-sm border border-gray-200 rounded-l-xl focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent bg-gray-50 focus:bg-white transition-all duration-200"
+                placeholder="I am looking for..."
+                className="flex-1 px-4 py-2 text-sm border-0 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-jiji-orange bg-white transition-all duration-200"
               />
               <button
                 type="submit"
-                className="bg-gradient-to-br from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-4 py-2 rounded-r-xl transition-all duration-200 flex-shrink-0"
+                className="bg-jiji-orange hover:bg-jiji-orange-hover text-white px-6 py-2 rounded-r-lg transition-all duration-200 flex-shrink-0 font-medium"
               >
                 <Search className="w-4 h-4" />
               </button>
@@ -91,17 +89,17 @@ function Header({ cartItemCount, onCartClick, onSearch, onNavigate }) {
             {/* Cart — desktop */}
             <button
               onClick={onCartClick}
-              className="hidden md:flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 hover:border-orange-300 hover:bg-orange-50 transition-all duration-200 group"
+              className="hidden md:flex items-center gap-2 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-200 group"
             >
               <div className="relative">
-                <ShoppingCart className="w-5 h-5 text-gray-600 group-hover:text-orange-500 transition-colors" />
+                <ShoppingCart className="w-5 h-5 text-white transition-colors" />
                 {cartItemCount > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-orange-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                  <span className="absolute -top-2 -right-2 bg-jiji-orange text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
                     {cartItemCount}
                   </span>
                 )}
               </div>
-              <span className="text-sm font-medium text-gray-600 group-hover:text-orange-500 transition-colors">
+              <span className="text-sm font-medium text-white transition-colors">
                 Cart
               </span>
             </button>
@@ -109,7 +107,7 @@ function Header({ cartItemCount, onCartClick, onSearch, onNavigate }) {
             {/* Cart — mobile icon only */}
             <button
               onClick={onCartClick}
-              className="md:hidden relative p-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white transition"
+              className="md:hidden relative p-2 rounded-lg bg-jiji-orange hover:bg-jiji-orange-hover text-white transition"
             >
               <ShoppingCart className="w-5 h-5" />
               {cartItemCount > 0 && (
@@ -122,7 +120,7 @@ function Header({ cartItemCount, onCartClick, onSearch, onNavigate }) {
             {/* Hamburger — mobile */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-xl text-gray-600 hover:bg-gray-100 transition"
+              className="md:hidden p-2 rounded-lg text-white hover:bg-white/10 transition"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -131,7 +129,7 @@ function Header({ cartItemCount, onCartClick, onSearch, onNavigate }) {
 
         {/* ── Mobile expanded menu ── */}
         {mobileMenuOpen && (
-          <div className="md:hidden pb-4 border-t border-gray-100 animate-fadeIn">
+          <div className="md:hidden pb-4 border-t border-white/20 animate-fadeIn">
             {/* Mobile Search */}
             <form onSubmit={handleSearch} className="pt-3 mb-3">
               <div className="flex">
@@ -139,10 +137,10 @@ function Header({ cartItemCount, onCartClick, onSearch, onNavigate }) {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search for products..."
-                  className="flex-1 px-4 py-2 text-sm border border-gray-200 rounded-l-xl focus:outline-none focus:ring-2 focus:ring-orange-400 bg-gray-50"
+                  placeholder="I am looking for..."
+                  className="flex-1 px-4 py-2 text-sm border-0 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-jiji-orange bg-white"
                 />
-                <button type="submit" className="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-r-xl transition">
+                <button type="submit" className="bg-jiji-orange hover:bg-jiji-orange-hover text-white px-4 py-2 rounded-r-lg transition">
                   <Search className="w-4 h-4" />
                 </button>
               </div>
@@ -152,8 +150,8 @@ function Header({ cartItemCount, onCartClick, onSearch, onNavigate }) {
             <div className="space-y-1">
               <button
                 onClick={() => handleNav('home')}
-                className={`flex items-center gap-2 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition ${
-                  activeNav === 'home' ? 'bg-orange-50 text-orange-600' : 'text-gray-700 hover:bg-gray-100'
+                className={`flex items-center gap-2 w-full px-3 py-2.5 rounded-lg text-sm font-medium transition ${
+                  activeNav === 'home' ? 'bg-white/20 text-white' : 'text-white/80 hover:bg-white/10'
                 }`}
               >
                 <Home className="w-4 h-4" />
@@ -161,8 +159,8 @@ function Header({ cartItemCount, onCartClick, onSearch, onNavigate }) {
               </button>
               <button
                 onClick={() => handleNav('products')}
-                className={`flex items-center gap-2 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition ${
-                  activeNav === 'products' ? 'bg-orange-50 text-orange-600' : 'text-gray-700 hover:bg-gray-100'
+                className={`flex items-center gap-2 w-full px-3 py-2.5 rounded-lg text-sm font-medium transition ${
+                  activeNav === 'products' ? 'bg-white/20 text-white' : 'text-white/80 hover:bg-white/10'
                 }`}
               >
                 <Grid className="w-4 h-4" />
