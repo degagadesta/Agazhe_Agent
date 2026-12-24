@@ -2,12 +2,14 @@ import { useState } from 'react';
 import ProductGrid from './components/ProductGrid';
 import Cart from './components/Cart';
 import Header from './components/Header';
+import WelcomeBanner from './components/WelcomeBanner';
 import FloatingAssistant from './components/FloatingAssistant';
-import { mockProducts, categories } from './data/mockData';
+import { mockProducts } from './data/mockData';
 
 function App() {
   const [cart, setCart] = useState({ items: [], total: 0, subtotal: 0, tax: 0 });
   const [showCart, setShowCart] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(true);
   const [view, setView] = useState('home'); // 'home', 'products', 'productDetail'
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -42,7 +44,7 @@ function App() {
       const subtotal = newItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
       const tax = subtotal * TAX_RATE;
       const total = subtotal + tax;
-      
+
       return { items: newItems, total, subtotal, tax };
     });
   };
@@ -63,7 +65,7 @@ function App() {
       const subtotal = newItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
       const tax = subtotal * TAX_RATE;
       const total = subtotal + tax;
-      
+
       return { items: newItems, total, subtotal, tax };
     });
   };
@@ -74,7 +76,7 @@ function App() {
       const subtotal = newItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
       const tax = subtotal * TAX_RATE;
       const total = subtotal + tax;
-      
+
       return { items: newItems, total, subtotal, tax };
     });
   };
@@ -105,7 +107,7 @@ function App() {
 
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(p => 
+      filtered = filtered.filter(p =>
         p.name.toLowerCase().includes(query) ||
         p.description.toLowerCase().includes(query) ||
         p.category.toLowerCase().includes(query)
@@ -115,6 +117,7 @@ function App() {
     return filtered;
   };
 
+  const categories = ['All', ...new Set(mockProducts.map(p => p.category))];
   const filteredProducts = getFilteredProducts();
 
   return (
@@ -132,6 +135,8 @@ function App() {
           <div className="lg:col-span-2">
             {view === 'home' && (
               <>
+                {showWelcome && <WelcomeBanner onDismiss={() => setShowWelcome(false)} />}
+
                 {/* Featured Products */}
                 <div>
                   <h2 className="text-2xl font-bold mb-4 text-gray-800">Featured Products</h2>
@@ -155,18 +160,16 @@ function App() {
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {categories.map(({ name, icon }) => (
+                    {categories.map(category => (
                       <button
-                        key={name}
-                        onClick={() => setSelectedCategory(name)}
-                        className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
-                          selectedCategory === name
-                            ? 'bg-orange-500 text-white shadow-md shadow-orange-200'
-                            : 'bg-gray-100 text-gray-700 hover:bg-orange-50 hover:text-orange-600'
-                        }`}
+                        key={category}
+                        onClick={() => setSelectedCategory(category)}
+                        className={`px-4 py-2 rounded-full text-sm font-medium transition ${selectedCategory === category
+                            ? 'bg-orange-500 text-white'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                          }`}
                       >
-                        <span>{icon}</span>
-                        <span>{name}</span>
+                        {category}
                       </button>
                     ))}
                   </div>
@@ -204,7 +207,7 @@ function App() {
                 >
                   <span className="mr-2">←</span> Back to products
                 </button>
-                
+
                 <div className="grid md:grid-cols-2 gap-6 p-6">
                   {/* Product Image */}
                   <div>
@@ -226,7 +229,7 @@ function App() {
                     <h1 className="text-3xl font-bold text-gray-800 mt-2 mb-4">
                       {selectedProduct.name}
                     </h1>
-                    
+
                     <div className="flex items-baseline mb-4">
                       <span className="text-4xl font-bold text-orange-500">
                         {selectedProduct.price.toLocaleString()} ETB
@@ -234,13 +237,12 @@ function App() {
                     </div>
 
                     <div className="mb-6">
-                      <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
-                        selectedProduct.stock > 10
+                      <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${selectedProduct.stock > 10
                           ? 'bg-green-100 text-green-800'
                           : selectedProduct.stock > 0
-                          ? 'bg-yellow-100 text-yellow-800'
-                          : 'bg-red-100 text-red-800'
-                      }`}>
+                            ? 'bg-yellow-100 text-yellow-800'
+                            : 'bg-red-100 text-red-800'
+                        }`}>
                         {selectedProduct.stock > 0 ? `${selectedProduct.stock} in stock` : 'Out of stock'}
                       </span>
                     </div>
@@ -292,9 +294,10 @@ function App() {
       </div>
 
       {/* Floating AI Assistant */}
-      <FloatingAssistant 
+      <FloatingAssistant
         onNavigate={setView}
         onAddToCart={handleAddToCart}
+        onViewProduct={handleViewProductDetail}
       />
     </div>
   );

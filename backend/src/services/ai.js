@@ -47,20 +47,34 @@ function findRelevantProducts(message) {
     book: ['book', 'read', 'alchemist'],
   };
 
+  let matchedProducts = [];
+
+  // Check for category/keyword matches first
   for (const [category, words] of Object.entries(keywords)) {
     if (words.some(word => lower.includes(word))) {
-      return searchProducts(words.find(w => lower.includes(w)));
+      matchedProducts = searchProducts(words.find(w => lower.includes(w)));
+      break;
     }
   }
 
   // Check for price ranges
-  const priceMatch = lower.match(/under\s+(\d+)|less than\s+(\d+)|below\s+(\d+)/);
+  const priceMatch = lower.match(/under\s+(\d+)|less than\s+(\d+)|below\s+(\d+)|around\s+(\d+)|about\s+(\d+)/);
   if (priceMatch) {
-    const max = parseInt(priceMatch[1] || priceMatch[2] || priceMatch[3]);
-    return getProductsInPriceRange(0, max);
+    const targetPrice = parseInt(priceMatch[1] || priceMatch[2] || priceMatch[3] || priceMatch[4] || priceMatch[5]);
+
+    // If we have keyword matches, filter those by price
+    if (matchedProducts.length > 0) {
+      const withinBudget = matchedProducts.filter(p => p.price <= targetPrice);
+
+      // Return empty if no products within budget (no recommendations)
+      return withinBudget;
+    } else {
+      // No keyword match, search all products by price
+      return getProductsInPriceRange(0, targetPrice);
+    }
   }
 
-  return [];
+  return matchedProducts;
 }
 
 // Generate AI response
@@ -129,17 +143,50 @@ function generateFallbackResponse(message, products) {
     let response = `I found ${products.length} product${products.length > 1 ? 's' : ''} for you:\n\n`;
 
     topProducts.forEach((p, i) => {
-      response += `${i + 1}. ${p.name} - ${p.price.toLocaleString()} ETB\n`;
+      response += `${i + 1}. **${p.name}** - ${p.price.toLocaleString()} ETB\n`;
       response += `   ${p.description.substring(0, 80)}...\n`;
       response += `   Stock: ${p.stock} available\n\n`;
     });
 
     if (products.length > 3) {
-      response += `...and ${products.length - 3} more options!`;
+      response += `...and ${products.length - 3} more options available!`;
     }
 
     console.log('✅ Fallback response generated with products');
     return { message: response, products };
+  }
+
+  // No products found - provide helpful not found message
+  const priceMatch = lower.match(/under\s+(\d+)|less than\s+(\d+)|below\s+(\d+)/);
+  const categoryMatch = lower.match(/smartphone|phone|laptop|computer|headphone|tv|shoe|book/i);
+
+  if (priceMatch && categoryMatch) {
+    const targetPrice = parseInt(priceMatch[1] || priceMatch[2] || priceMatch[3]);
+    const category = categoryMatch[0];
+
+    console.log('✅ Fallback: not found with price and category');
+    return {
+      message: `We currently don't have ${category}s under ${targetPrice.toLocaleString()} ETB available in our inventory.\n\nWould you like to:\n• See ${category}s at any price?\n• Explore other products within your budget?\n• Check out different categories?`,
+      products: []
+    };
+  }
+
+  if (categoryMatch) {
+    const category = categoryMatch[0];
+    console.log('✅ Fallback: category not found');
+    return {
+      message: `We currently don't have ${category}s available in our inventory.\n\nWould you like to explore other products or categories?`,
+      products: []
+    };
+  }
+
+  if (priceMatch) {
+    const targetPrice = parseInt(priceMatch[1] || priceMatch[2] || priceMatch[3]);
+    console.log('✅ Fallback: price range not found');
+    return {
+      message: `We currently don't have products under ${targetPrice.toLocaleString()} ETB available.\n\nWould you like to explore products at different price ranges?`,
+      products: []
+    };
   }
 
   if (lower.includes('compare')) {
