@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Bot } from 'lucide-react';
 import FloatingChat from './FloatingChat';
 
-function FloatingAssistant({ onNavigate, onAddToCart, onViewProduct }) {
+function FloatingAssistant({ onNavigate, onAddToCart, onViewProduct, onRemoveFromCart, onFilterProducts, sessionId }) {
+  const [showMenu, setShowMenu] = useState(false);
   const [showChat, setShowChat] = useState(false);
 
   const handleViewProduct = (product) => {
@@ -24,11 +25,60 @@ function FloatingAssistant({ onNavigate, onAddToCart, onViewProduct }) {
           onClose={() => setShowChat(false)}
           onViewProduct={handleViewProduct}
           onAddToCart={handleAddToCartFromChat}
+          onFilterProducts={onFilterProducts}
+          onNavigate={onNavigate}
         />
       )}
 
-      {/* Floating Button — only visible when chat is closed */}
-      {!showChat && (
+      {/* Floating Gemini Voice Window */}
+      {showVoice && (
+        <GeminiVoiceAssistant 
+          onClose={() => setShowVoice(false)}
+          onAddToCart={onAddToCart}
+          onRemoveFromCart={onRemoveFromCart}
+          onFilterProducts={onFilterProducts}
+          onNavigate={onNavigate}
+          sessionId={sessionId}
+        />
+      )}
+
+      {/* Floating Menu */}
+      {showMenu && !showChat && (
+        <div className="fixed bottom-24 right-6 z-50 animate-fadeIn">
+          <div className="bg-white rounded-2xl shadow-2xl p-2 border border-gray-200">
+            {/* Chat Option */}
+            <button
+              onClick={handleChatClick}
+              className="flex items-center space-x-3 w-full px-4 py-3 rounded-xl hover:bg-orange-50 transition group"
+            >
+              <div className="bg-gradient-to-br from-orange-500 to-red-500 p-2.5 rounded-lg group-hover:scale-110 transition">
+                <MessageSquare className="w-5 h-5 text-white" />
+              </div>
+              <div className="text-left">
+                <p className="font-semibold text-gray-800">Chat Assistant</p>
+                <p className="text-xs text-gray-500">Text-based help</p>
+              </div>
+            </button>
+
+            {/* Voice Option */}
+            <button
+              onClick={handleVoiceClick}
+              className="flex items-center space-x-3 w-full px-4 py-3 rounded-xl hover:bg-purple-50 transition group mt-1"
+            >
+              <div className="bg-gradient-to-br from-purple-600 to-pink-600 p-2.5 rounded-lg group-hover:scale-110 transition">
+                <Mic className="w-5 h-5 text-white" />
+              </div>
+              <div className="text-left">
+                <p className="font-semibold text-gray-800">Voice Assistant</p>
+                <p className="text-xs text-purple-600">✨ Gemini 2.0 Voice</p>
+              </div>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Main Floating Button */}
+      {!showChat && !showVoice && (
         <button
           onClick={() => setShowChat(true)}
           className="fixed bottom-6 right-6 z-50 group"

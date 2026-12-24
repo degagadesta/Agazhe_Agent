@@ -292,6 +292,31 @@ function FloatingChat({ onClose }) {
       const response = await api.sendMessage(userMessage, sessionId);
       setMessages(prev => [...prev, { role: 'assistant', content: response.message, timestamp: new Date().toISOString() }]);
     } catch {
+
+      // Show cart notification if cart was updated
+      if (response.cart) {
+        // Could add a toast notification here
+        console.log('Cart updated:', response.cart);
+      }
+
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        content: response.message,
+        timestamp: new Date().toISOString(),
+        products: response.products || [],
+        language: response.language,
+        cart: response.cart
+      }]);
+      
+      // If products were found, also filter the main page
+      if (response.products && response.products.length > 0 && onFilterProducts) {
+        onFilterProducts(response.products, userMessage);
+        if (onNavigate) {
+          onNavigate('products');
+        }
+      }
+    } catch (error) {
+      console.error('Chat error:', error);
       setMessages(prev => [...prev, {
         role: 'assistant',
         content: "I'm having trouble connecting. Make sure the backend is running on port 5000.",

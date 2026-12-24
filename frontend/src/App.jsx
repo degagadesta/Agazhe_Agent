@@ -12,6 +12,15 @@ function App() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [filteredProductsList, setFilteredProductsList] = useState(mockProducts);
+  const [filterLabel, setFilterLabel] = useState('');
+  const [sessionId] = useState(() => {
+    const stored = localStorage.getItem('agazhe_session_id');
+    if (stored) return stored;
+    const newId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    localStorage.setItem('agazhe_session_id', newId);
+    return newId;
+  });
 
   const TAX_RATE = 0.15; // 15% tax
 
@@ -92,11 +101,27 @@ function App() {
 
   const handleCategoryFilter = (category) => {
     setSelectedCategory(category);
+    setFilterLabel('');
+    setFilteredProductsList(mockProducts);
+    setView('products');
+  };
+
+  // Handle filtering products from voice/chat assistant
+  const handleFilterProducts = (products, label) => {
+    setFilteredProductsList(products);
+    setFilterLabel(label);
+    setSelectedCategory('All');
+    setSearchQuery('');
     setView('products');
   };
 
   // Filter products based on search and category
   const getFilteredProducts = () => {
+    // If voice assistant has set filtered list, use that
+    if (filteredProductsList !== mockProducts && filterLabel) {
+      return filteredProductsList;
+    }
+
     let filtered = mockProducts;
 
     if (selectedCategory !== 'All') {
@@ -150,11 +175,34 @@ function App() {
                 {/* Category Filter */}
                 <div className="bg-white rounded-lg shadow p-4 mb-6">
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xl font-bold text-gray-800">All Products</h2>
+                    <h2 className="text-xl font-bold text-gray-800">
+                      {filterLabel ? `Showing: ${filterLabel}` : 'All Products'}
+                    </h2>
                     <span className="text-sm text-gray-500">
                       {filteredProducts.length} products found
                     </span>
                   </div>
+                  
+                  {filterLabel && (
+                    <div className="mb-3 p-3 bg-purple-50 border border-purple-200 rounded-lg flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <span className="text-purple-600">🎤</span>
+                        <span className="text-sm text-purple-800 font-medium">
+                          Voice search applied: "{filterLabel}"
+                        </span>
+                      </div>
+                      <button
+                        onClick={() => {
+                          setFilterLabel('');
+                          setFilteredProductsList(mockProducts);
+                        }}
+                        className="text-xs text-purple-600 hover:text-purple-800 font-medium"
+                      >
+                        Clear filter
+                      </button>
+                    </div>
+                  )}
+                  
                   <div className="flex flex-wrap gap-2">
                     {categories.map(category => (
                       <button
@@ -293,7 +341,10 @@ function App() {
       <FloatingAssistant
         onNavigate={setView}
         onAddToCart={handleAddToCart}
+        onRemoveFromCart={handleRemoveFromCart}
         onViewProduct={handleViewProductDetail}
+        onFilterProducts={handleFilterProducts}
+        sessionId={sessionId}
       />
     </div>
   );
