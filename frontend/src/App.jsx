@@ -7,16 +7,23 @@ import WelcomeBanner from './components/WelcomeBanner';
 import { mockProducts } from './data/mockData';
 
 function App() {
-  const [cart, setCart] = useState({ items: [], total: 0 });
+  const [cart, setCart] = useState({ items: [], total: 0, subtotal: 0, tax: 0 });
   const [showCart, setShowCart] = useState(false);
   const [recommendedProducts, setRecommendedProducts] = useState([]);
   const [showWelcome, setShowWelcome] = useState(true);
+  const [view, setView] = useState('home'); // 'home', 'products', 'productDetail'
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All');
+
+  const TAX_RATE = 0.15; // 15% tax
 
   const handleProductsRecommended = (products) => {
     setRecommendedProducts(products);
+    setView('home');
   };
 
-  const handleAddToCart = (productId) => {
+  const handleAddToCart = (productId, quantity = 1) => {
     const product = mockProducts.find(p => p.id === productId);
     if (!product) return;
 
@@ -27,7 +34,7 @@ function App() {
       if (existingItem) {
         newItems = prevCart.items.map(item =>
           item.productId === productId
-            ? { ...item, quantity: item.quantity + 1 }
+            ? { ...item, quantity: item.quantity + quantity }
             : item
         );
       } else {
@@ -35,49 +42,264 @@ function App() {
           productId: product.id,
           name: product.name,
           price: product.price,
-          quantity: 1,
+          quantity: quantity,
           image: product.image
         }];
       }
 
-      const total = newItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-      return { items: newItems, total };
+      const subtotal = newItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const tax = subtotal * TAX_RATE;
+      const total = subtotal + tax;
+      
+      return { items: newItems, total, subtotal, tax };
+    });
+  };
+
+  const handleUpdateQuantity = (productId, quantity) => {
+    if (quantity <= 0) {
+      handleRemoveFromCart(productId);
+      return;
+    }
+
+    setCart(prevCart => {
+      const newItems = prevCart.items.map(item =>
+        item.productId === productId
+          ? { ...item, quantity: quantity }
+          : item
+      );
+
+      const subtotal = newItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const tax = subtotal * TAX_RATE;
+      const total = subtotal + tax;
+      
+      return { items: newItems, total, subtotal, tax };
     });
   };
 
   const handleRemoveFromCart = (productId) => {
     setCart(prevCart => {
       const newItems = prevCart.items.filter(item => item.productId !== productId);
-      const total = newItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-      return { items: newItems, total };
+      const subtotal = newItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const tax = subtotal * TAX_RATE;
+      const total = subtotal + tax;
+      
+      return { items: newItems, total, subtotal, tax };
     });
   };
+
+  const handleViewProductDetail = (productId) => {
+    const product = mockProducts.find(p => p.id === productId);
+    setSelectedProduct(product);
+    setView('productDetail');
+  };
+
+  const handleSearch = (query) => {
+    setSearchQuery(query);
+    setView('products');
+  };
+
+  const handleCategoryFilter = (category) => {
+    setSelectedCategory(category);
+    setView('products');
+  };
+
+  // Filter products based on search and category
+  const getFilteredProducts = () => {
+    let filtered = mockProducts;
+
+    if (selectedCategory !== 'All') {
+      filtered = filtered.filter(p => p.category === selectedCategory);
+    }
+
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(p => 
+        p.name.toLowerCase().includes(query) ||
+        p.description.toLowerCase().includes(query) ||
+        p.category.toLowerCase().includes(query)
+      );
+    }
+
+    return filtered;
+  };
+
+  const categories = ['All', ...new Set(mockProducts.map(p => p.category))];
+  const filteredProducts = getFilteredProducts();
 
   return (
     <div className="min-h-screen bg-gray-50">
       <Header
-        cartItemCount={cart.items.length}
+        cartItemCount={cart.items.reduce((sum, item) => sum + item.quantity, 0)}
         onCartClick={() => setShowCart(!showCart)}
+        onSearch={handleSearch}
+        onNavigate={setView}
       />
 
       <div className="container mx-auto px-4 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Chat Interface */}
+          {/* Main Content */}
           <div className="lg:col-span-2">
-            {showWelcome && <WelcomeBanner onDismiss={() => setShowWelcome(false)} />}
+            {view === 'home' && (
+              <>
+                {showWelcome && <WelcomeBanner onDismiss={() => setShowWelcome(false)} />}
 
-            <ChatInterface
-              onProductsRecommended={handleProductsRecommended}
-            />
-
-            {/* Recommended Products */}
-            {recommendedProducts.length > 0 && (
-              <div className="mt-6">
-                <h2 className="text-2xl font-bold mb-4">Recommended Products</h2>
-                <ProductGrid
-                  products={recommendedProducts}
-                  onAddToCart={handleAddToCart}
+                <ChatInterface
+                  onProductsRecommended={handleProductsRecommended}
                 />
+
+                {/* Recommended Products */}
+                {recommendedProducts.length > 0 && (
+                  <div className="mt-6">
+                    <h2 className="text-2xl font-bold mb-4 text-gray-800">Recommended Products</h2>
+                    <ProductGrid
+                      products={recommendedProducts}
+                      onAddToCart={handleAddToCart}
+                      onViewDetail={handleViewProductDetail}
+                    />
+                  </div>
+                )}
+
+                {/* Featured Products */}
+                <div className="mt-6">
+                  <h2 className="text-2xl font-bold mb-4 text-gray-800">Featured Products</h2>
+                  <ProductGrid
+                    products={mockProducts.slice(0, 6)}
+                    onAddToCart={handleAddToCart}
+                    onViewDetail={handleViewProductDetail}
+                  />
+                </div>
+              </>
+            )}
+
+            {view === 'products' && (
+              <div>
+                {/* Category Filter */}
+                <div className="bg-white rounded-lg shadow p-4 mb-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-xl font-bold text-gray-800">All Products</h2>
+                    <span className="text-sm text-gray-500">
+                      {filteredProducts.length} products found
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {categories.map(category => (
+                      <button
+                        key={category}
+                        onClick={() => setSelectedCategory(category)}
+                        className={`px-4 py-2 rounded-full text-sm font-medium transition ${
+                          selectedCategory === category
+                            ? 'bg-orange-500 text-white'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        }`}
+                      >
+                        {category}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Products Grid */}
+                {filteredProducts.length > 0 ? (
+                  <ProductGrid
+                    products={filteredProducts}
+                    onAddToCart={handleAddToCart}
+                    onViewDetail={handleViewProductDetail}
+                  />
+                ) : (
+                  <div className="bg-white rounded-lg shadow p-12 text-center">
+                    <p className="text-gray-500 text-lg">No products found</p>
+                    <button
+                      onClick={() => {
+                        setSearchQuery('');
+                        setSelectedCategory('All');
+                      }}
+                      className="mt-4 text-orange-500 hover:text-orange-600 font-medium"
+                    >
+                      Clear filters
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {view === 'productDetail' && selectedProduct && (
+              <div className="bg-white rounded-lg shadow-lg overflow-hidden">
+                <button
+                  onClick={() => setView('products')}
+                  className="m-4 text-gray-600 hover:text-gray-800 flex items-center"
+                >
+                  <span className="mr-2">←</span> Back to products
+                </button>
+                
+                <div className="grid md:grid-cols-2 gap-6 p-6">
+                  {/* Product Image */}
+                  <div>
+                    <img
+                      src={selectedProduct.image}
+                      alt={selectedProduct.name}
+                      className="w-full h-96 object-cover rounded-lg"
+                      onError={(e) => {
+                        e.target.src = 'https://via.placeholder.com/600x400?text=Product+Image';
+                      }}
+                    />
+                  </div>
+
+                  {/* Product Details */}
+                  <div>
+                    <span className="text-sm text-orange-500 font-medium uppercase">
+                      {selectedProduct.category}
+                    </span>
+                    <h1 className="text-3xl font-bold text-gray-800 mt-2 mb-4">
+                      {selectedProduct.name}
+                    </h1>
+                    
+                    <div className="flex items-baseline mb-4">
+                      <span className="text-4xl font-bold text-orange-500">
+                        {selectedProduct.price.toLocaleString()} ETB
+                      </span>
+                    </div>
+
+                    <div className="mb-6">
+                      <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
+                        selectedProduct.stock > 10
+                          ? 'bg-green-100 text-green-800'
+                          : selectedProduct.stock > 0
+                          ? 'bg-yellow-100 text-yellow-800'
+                          : 'bg-red-100 text-red-800'
+                      }`}>
+                        {selectedProduct.stock > 0 ? `${selectedProduct.stock} in stock` : 'Out of stock'}
+                      </span>
+                    </div>
+
+                    <p className="text-gray-700 mb-6 leading-relaxed">
+                      {selectedProduct.description}
+                    </p>
+
+                    {/* Specifications */}
+                    {selectedProduct.specs && (
+                      <div className="mb-6">
+                        <h3 className="font-semibold text-gray-800 mb-3">Specifications</h3>
+                        <div className="grid grid-cols-2 gap-3">
+                          {Object.entries(selectedProduct.specs).map(([key, value]) => (
+                            <div key={key} className="bg-gray-50 p-3 rounded">
+                              <p className="text-xs text-gray-500 capitalize">{key}</p>
+                              <p className="font-medium text-gray-800">{value}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Add to Cart */}
+                    <button
+                      onClick={() => handleAddToCart(selectedProduct.id)}
+                      disabled={selectedProduct.stock === 0}
+                      className="w-full bg-orange-500 hover:bg-orange-600 disabled:bg-gray-300 text-white font-semibold py-4 rounded-lg transition"
+                    >
+                      {selectedProduct.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
           </div>
@@ -88,6 +310,7 @@ function App() {
               <Cart
                 cart={cart}
                 onRemoveItem={handleRemoveFromCart}
+                onUpdateQuantity={handleUpdateQuantity}
               />
             </div>
           </div>
