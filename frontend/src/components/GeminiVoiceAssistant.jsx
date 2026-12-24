@@ -1,7 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
 import { Mic, MicOff, X, Volume2, VolumeX, Globe, Loader } from 'lucide-react';
 
-function GeminiVoiceAssistant({ onClose }) {
+function GeminiVoiceAssistant({ 
+  onClose, 
+  onAddToCart, 
+  onRemoveFromCart,
+  onFilterProducts,
+  onNavigate,
+  sessionId 
+}) {
   const [isConnected, setIsConnected] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -15,6 +22,165 @@ function GeminiVoiceAssistant({ onClose }) {
   const processorRef = useRef(null);
   const playbackQueueRef = useRef([]);
   const isPlayingRef = useRef(false);
+
+  // Helper to execute function calls from Gemini
+  const executeFunctionCall = async (functionCall) => {
+    const { name, args } = functionCall;
+    
+    console.log('🔧 Executing function:', name, args);
+    
+    try {
+      switch (name) {
+        case 'search_products':
+          // Fetch all products
+          const searchResponse = await fetch('http://localhost:5000/api/products');
+          const { products } = await searchResponse.json();
+          
+          // Filter products based on args
+          let filtered = products;
+          
+          if (args.query) {
+            const query = args.query.toLowerCase();
+            filtered = filtered.filter(p => 
+              p.name.toLowerCase().includes(query) ||
+              p.category.toLowerCase().includes(query) ||
+              p.description.toLowerCase().includes(query) ||
+              p.subcategory?.toLowerCase().includes(query)
+            );
+          }
+          
+          if (args.maxPrice) {
+            filtered = filtered.filter(p => p.price <= args.maxPrice);
+          }
+          
+          if (args.minPrice) {
+            filtered = filtered.filter(p => p.price >= args.minPrice);
+          }
+          
+          if (args.category) {
+            filtered = filtered.filter(p => 
+              p.category.toLowerCase() === args.category.toLowerCase()
+            );
+          }
+          
+          // Update main UI with filtered products
+          if (onFilterProducts) {
+            onFilterProducts(filtered, args.query || args.category || 'search results');
+          }
+          
+          // Navigate to products view
+          if (onNavigate) {
+            onNavigate('products');
+          }
+          
+          return {
+            success: true,
+            productsFound: filtered.length,
+            products: filtered.slice(0, 5).map(p => ({
+              id: p.id,
+              name: p.name,
+              price: p.price,
+              stock: p.stock,
+              category: p.category
+            }))
+          };
+        
+        case 'add_to_cart':
+          // Fetch product details to validate
+          const productResponse = await fetch(`http://localhost:5000/api/products/${args.productId}`);
+          if (!productResponse.ok) {
+            return { success: false, error: 'Product not found' };
+          }
+          const { product } = await productResponse.json();
+          
+          // Add to cart via parent component
+          if (onAddToCart) {
+            onAddToCart(args.productId, args.quantity || 1);
+          }
+          
+          // Also update backend cart
+          await fetch(`http://localhost:5000/api/cart/${sessionId}/items`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              productId: args.productId,
+              quantity: args.quantity || 1
+            })
+          });
+          
+          return { 
+            success: true, 
+            productName: product.name,
+            price: product.price,
+            quantity: args.quantity || 1
+          };
+        
+        case 'get_cart':
+          const cartResponse = await fetch(`http://localhost:5000/api/cart/${sessionId}`);
+          const { cart } = await cartResponse.json();
+          
+          return {
+            success: true,
+            itemCount: cart.items?.length || 0,
+            total: cart.total || 0,
+            items: cart.items || []
+          };
+        
+        case 'remove_from_cart':
+          await fetch(`http://localhost:5000/api/cart/${sessionId}/items/${args.productId}`, {
+            method: 'DELETE'
+          });
+          
+          if (onRemoveFromCart) {
+            onRemoveFromCart(args.productId);
+          }
+          
+          return { success: true };
+        
+        case 'compare_products':
+          const compareResponse = await fetch('http://localhost:5000/api/products');
+          const allProducts = await compareResponse.json();
+          const compared = allProducts.products.filter(p => 
+            args.productIds.includes(p.id)
+          );
+          
+          return { 
+            success: true,
+            products: compared.map(p => ({
+              id: p.id,
+              name: p.name,
+              price: p.price,
+              specs: p.specs,
+              stock: p.stock
+            }))
+          };
+        
+        case 'show_all_products':
+          // Reset filters and show all products
+          const allProductsResponse = await fetch('http://localhost:5000/api/products');
+          const { products: allProds } = await allProductsResponse.json();
+          
+          if (onFilterProducts) {
+            onFilterProducts(allProds, 'all products');
+          }
+          
+          if (onNavigate) {
+            onNavigate('products');
+          }
+          
+          return {
+            success: true,
+            productsFound: allProds.length
+          };
+        
+        default:
+          return { error: 'Unknown function' };
+      }
+    } catch (error) {
+      console.error('Function execution error:', error);
+      return { error: error.message };
+    }
+  };
 
   // Initialize WebSocket connection to Gemini Live API
   useEffect(() => {
@@ -51,14 +217,146 @@ function GeminiVoiceAssistant({ onClose }) {
       ws.onopen = () => {
         console.log('✅ Connected to Gemini Live API WebSocket');
         
-        // Send setup message
+        // Send setup message with function declarations
         const systemPrompt = language === 'am' 
-          ? 'You are a helpful Ethiopian e-commerce shopping assistant. Respond in Amharic (አማርኛ). Help users find products, navigate the store, and place orders. Be friendly and conversational in Amharic.'
-          : 'You are a helpful e-commerce shopping assistant. Help users find products, navigate the store, and place orders. Be friendly, conversational, and concise.';
+          ? `አንተ የአጋዘ ኤጀንት የኢ-ኮመርስ የግዢ ረዳት ነህ። 
+
+የሚገኙ ምርቶች: ስማርትፎኖች፣ ላፕቶፖች፣ ጆሮ ማዳመጫዎች፣ ልብሶች፣ የቤት እቃዎች።
+
+ተጠቃሚዎች ምርቶችን ሲፈልጉ:
+1. search_products function ተጠቀም
+2. ምርቶች በዋናው ገጽ ይታያሉ
+3. ስለተገኙት ምርቶች ንገራቸው
+4. ወደ ጋሪ ለመጨመር የተገኙትን ምርቶች አስታውሳቸው
+
+በአማርኛ መልስ ስጥ። ተግባራዊ እና አጭር ሁን።`
+          : `You are a shopping assistant for Agazhe Agent e-commerce platform.
+
+Available product categories: Electronics (smartphones, laptops, headphones, TVs), Fashion, Home & Kitchen, Books.
+
+IMPORTANT INSTRUCTIONS:
+1. When users ask to search/filter/show products, ALWAYS use the search_products function
+2. Products will appear on the main page (not in this chat)
+3. After searching, tell users what products were found and that they can see them on the main page
+4. If users ask to list/tell about products, still use search_products and describe what was found
+5. For price-based queries, use maxPrice or minPrice parameters
+6. When adding to cart, use product IDs from search results
+7. Always confirm actions taken (added to cart, searched, etc.)
+
+RESPONSE STYLE:
+- Be conversational and helpful
+- Mention prices in Ethiopian Birr (ETB)
+- Keep responses concise (2-3 sentences)
+- Always confirm when you've filtered products
+
+Examples:
+User: "Show me smartphones"
+You: [Call search_products(query="smartphone")] "I found 5 smartphones and they're now displayed on the main page. We have Samsung, iPhone, and other options available."
+
+User: "Add Samsung to my cart"
+You: [Call add_to_cart(productId=1)] "Samsung Galaxy S24 Ultra (85,000 ETB) has been added to your cart!"
+
+User: "Tell me about laptops under 100,000 birr"
+You: [Call search_products(query="laptop", maxPrice=100000)] "I found 2 laptops under 100,000 ETB. Check them out on the main page - there's a Dell XPS available."`;
         
         const setupMessage = {
           setup: {
             model: modelToUse,
+            
+            // Function declarations for shopping actions
+            tools: [{
+              functionDeclarations: [
+                {
+                  name: "search_products",
+                  description: "Search and filter products in the catalog. Products will be displayed on the main page. Use this for ANY query about finding, showing, listing, or telling about products.",
+                  parameters: {
+                    type: "object",
+                    properties: {
+                      query: { 
+                        type: "string", 
+                        description: "Search query - product name, type, or keyword (e.g., 'smartphone', 'laptop', 'headphone')" 
+                      },
+                      category: { 
+                        type: "string", 
+                        description: "Product category - Electronics, Fashion, Home & Kitchen, Books" 
+                      },
+                      maxPrice: { 
+                        type: "number", 
+                        description: "Maximum price in Ethiopian Birr (ETB)" 
+                      },
+                      minPrice: { 
+                        type: "number", 
+                        description: "Minimum price in Ethiopian Birr (ETB)" 
+                      }
+                    }
+                  }
+                },
+                {
+                  name: "add_to_cart",
+                  description: "Add a product to the shopping cart. Use product ID from search results.",
+                  parameters: {
+                    type: "object",
+                    properties: {
+                      productId: { 
+                        type: "integer", 
+                        description: "Product ID to add to cart" 
+                      },
+                      quantity: { 
+                        type: "integer", 
+                        description: "Quantity to add (default: 1)" 
+                      }
+                    },
+                    required: ["productId"]
+                  }
+                },
+                {
+                  name: "get_cart",
+                  description: "Get current shopping cart contents and total",
+                  parameters: {
+                    type: "object",
+                    properties: {}
+                  }
+                },
+                {
+                  name: "remove_from_cart",
+                  description: "Remove an item from the shopping cart",
+                  parameters: {
+                    type: "object",
+                    properties: {
+                      productId: { 
+                        type: "integer", 
+                        description: "Product ID to remove" 
+                      }
+                    },
+                    required: ["productId"]
+                  }
+                },
+                {
+                  name: "compare_products",
+                  description: "Compare specifications and prices of multiple products",
+                  parameters: {
+                    type: "object",
+                    properties: {
+                      productIds: { 
+                        type: "array", 
+                        items: { type: "integer" },
+                        description: "Array of product IDs to compare"
+                      }
+                    },
+                    required: ["productIds"]
+                  }
+                },
+                {
+                  name: "show_all_products",
+                  description: "Display all available products on the main page",
+                  parameters: {
+                    type: "object",
+                    properties: {}
+                  }
+                }
+              ]
+            }],
+            
             generationConfig: {
               responseModalities: 'audio',
               speechConfig: {
@@ -127,9 +425,53 @@ function GeminiVoiceAssistant({ onClose }) {
           
           // Add welcome message
           const welcomeMsg = language === 'am' 
-            ? 'ሰላም! ምን እርዳዎታለሁ?' 
-            : 'Hello! How can I help you today?';
+            ? 'ሰላም! ምርቶችን ለመፈለግ ወይም ወደ ጋሪ ለመጨመር ንገረኝ።' 
+            : 'Hello! Tell me what products you\'re looking for or ask me to add items to your cart.';
           setTranscript(prev => [...prev, { role: 'assistant', text: welcomeMsg }]);
+        }
+        
+        // Handle function/tool calls
+        if (response.toolCall) {
+          console.log('🔧 Tool call received:', response.toolCall);
+          const functionCalls = response.toolCall.functionCalls || [];
+          
+          for (const call of functionCalls) {
+            // Execute the function
+            const result = await executeFunctionCall(call);
+            
+            console.log('✅ Function result:', result);
+            
+            // Send result back to Gemini
+            if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+              wsRef.current.send(JSON.stringify({
+                toolResponse: {
+                  functionResponses: [{
+                    id: call.id,
+                    name: call.name,
+                    response: result
+                  }]
+                }
+              }));
+            }
+            
+            // Show action in transcript
+            let actionText = '';
+            if (call.name === 'search_products') {
+              actionText = `🔍 Searching for products...`;
+            } else if (call.name === 'add_to_cart') {
+              actionText = `🛒 Adding to cart...`;
+            } else if (call.name === 'get_cart') {
+              actionText = `📦 Checking cart...`;
+            } else {
+              actionText = `⚙️ ${call.name}...`;
+            }
+            
+            setTranscript(prev => [...prev, {
+              role: 'system',
+              text: actionText,
+              action: true
+            }]);
+          }
         }
         
         if (response.serverContent) {
@@ -452,6 +794,8 @@ function GeminiVoiceAssistant({ onClose }) {
             <div className={`max-w-[80%] rounded-2xl p-3 ${
               msg.role === 'user' 
                 ? 'bg-gradient-to-br from-purple-600 to-pink-600 text-white' 
+                : msg.role === 'system' && msg.action
+                ? 'bg-orange-100 text-orange-800 text-sm italic border border-orange-200'
                 : 'bg-white text-gray-800 shadow'
             }`}>
               <p className="text-sm">{msg.text}</p>
@@ -469,6 +813,30 @@ function GeminiVoiceAssistant({ onClose }) {
 
       {/* Controls */}
       <div className="p-4 bg-white border-t rounded-b-2xl">
+        {/* Voice command suggestions */}
+        {isConnected && transcript.length <= 2 && (
+          <div className="mb-3 bg-purple-50 rounded-lg p-3">
+            <p className="text-xs font-semibold text-purple-800 mb-2">💡 Try saying:</p>
+            <div className="space-y-1 text-xs text-gray-700">
+              {language === 'en' ? (
+                <>
+                  <p>• "Show me smartphones"</p>
+                  <p>• "Find laptops under 100,000 birr"</p>
+                  <p>• "Add Samsung Galaxy to my cart"</p>
+                  <p>• "What's in my cart?"</p>
+                </>
+              ) : (
+                <>
+                  <p>• "ስማርትፎን አሳየኝ"</p>
+                  <p>• "100,000 ብር በታች ላፕቶፕ አግኝልኝ"</p>
+                  <p>• "ሳምሰንግ ጋላክሲ ወደ ጋሪ ጨምር"</p>
+                  <p>• "በጋሪዬ ውስጥ ምን አለ?"</p>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+        
         <div className="flex items-center justify-center space-x-4 mb-3">
           <button
             onClick={toggleRecording}
@@ -492,6 +860,9 @@ function GeminiVoiceAssistant({ onClose }) {
         <div className="mt-3 text-center">
           <p className="text-xs text-purple-600 font-medium">
             ✨ Real-time Gemini 2.0 Voice AI
+          </p>
+          <p className="text-xs text-gray-500 mt-1">
+            Products appear on the main page
           </p>
         </div>
       </div>

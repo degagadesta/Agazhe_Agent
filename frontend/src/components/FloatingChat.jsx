@@ -4,7 +4,7 @@ import api from '../services/api';
 import { v4 as uuidv4 } from '../utils/uuid';
 import ProductCard from './ProductCard';
 
-function FloatingChat({ onClose, onViewProduct, onAddToCart }) {
+function FloatingChat({ onClose, onViewProduct, onAddToCart, onFilterProducts, onNavigate }) {
   const [sessionId] = useState(() => {
     const stored = localStorage.getItem('agazhe_session_id');
     if (stored) return stored;
@@ -79,6 +79,14 @@ function FloatingChat({ onClose, onViewProduct, onAddToCart }) {
         language: response.language,
         cart: response.cart
       }]);
+      
+      // If products were found, also filter the main page
+      if (response.products && response.products.length > 0 && onFilterProducts) {
+        onFilterProducts(response.products, userMessage);
+        if (onNavigate) {
+          onNavigate('products');
+        }
+      }
     } catch (error) {
       console.error('Chat error:', error);
       setMessages(prev => [...prev, {
