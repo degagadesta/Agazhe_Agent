@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Bot, MessageSquare, Mic, X } from 'lucide-react';
 import FloatingChat from './FloatingChat';
+import GeminiVoiceAssistant from './GeminiVoiceAssistant';
 
-function FloatingAssistant() {
+function FloatingAssistant({ onNavigate, onAddToCart }) {
   const [showMenu, setShowMenu] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [showVoice, setShowVoice] = useState(false);
@@ -15,8 +16,6 @@ function FloatingAssistant() {
   const handleVoiceClick = () => {
     setShowMenu(false);
     setShowVoice(true);
-    // Voice functionality to be implemented later
-    alert('Voice AI Assistant - Coming Soon! 🎤');
   };
 
   return (
@@ -24,6 +23,11 @@ function FloatingAssistant() {
       {/* Floating Chat Window */}
       {showChat && (
         <FloatingChat onClose={() => setShowChat(false)} />
+      )}
+
+      {/* Floating Gemini Voice Window */}
+      {showVoice && (
+        <GeminiVoiceAssistant onClose={() => setShowVoice(false)} />
       )}
 
       {/* Floating Menu */}
@@ -47,14 +51,14 @@ function FloatingAssistant() {
             {/* Voice Option */}
             <button
               onClick={handleVoiceClick}
-              className="flex items-center space-x-3 w-full px-4 py-3 rounded-xl hover:bg-orange-50 transition group mt-1"
+              className="flex items-center space-x-3 w-full px-4 py-3 rounded-xl hover:bg-purple-50 transition group mt-1"
             >
-              <div className="bg-gradient-to-br from-blue-500 to-indigo-500 p-2.5 rounded-lg group-hover:scale-110 transition">
+              <div className="bg-gradient-to-br from-purple-600 to-pink-600 p-2.5 rounded-lg group-hover:scale-110 transition">
                 <Mic className="w-5 h-5 text-white" />
               </div>
               <div className="text-left">
                 <p className="font-semibold text-gray-800">Voice Assistant</p>
-                <p className="text-xs text-gray-500">Coming soon</p>
+                <p className="text-xs text-purple-600">✨ Gemini 2.0 Voice</p>
               </div>
             </button>
           </div>
@@ -62,7 +66,7 @@ function FloatingAssistant() {
       )}
 
       {/* Main Floating Button */}
-      {!showChat && (
+      {!showChat && !showVoice && (
         <button
           onClick={() => setShowMenu(!showMenu)}
           className="fixed bottom-6 right-6 z-50 group"

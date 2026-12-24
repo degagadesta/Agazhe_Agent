@@ -296,7 +296,10 @@ function App() {
       </div>
 
       {/* Floating AI Assistant */}
-      <FloatingAssistant />
+      <FloatingAssistant 
+        onNavigate={setView}
+        onAddToCart={handleAddToCart}
+      />
     </div>
   );
 }

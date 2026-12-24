@@ -8,7 +8,7 @@ const conversations = new Map();
 
 router.post('/message', async (req, res) => {
   try {
-    const { message, sessionId } = req.body;
+    const { message, sessionId, language = 'en' } = req.body;
 
     if (!message) {
       return res.status(400).json({ error: 'Message is required' });
@@ -24,8 +24,38 @@ router.post('/message', async (req, res) => {
       timestamp: new Date()
     });
 
-    // Get AI response
-    const aiResponse = await chatWithAI(message, history);
+    // Get AI response using direct API call (supports AQ. keys)
+    let aiResponse;
+    
+    const prompt = language === 'am' 
+      ? `You are a helpful Ethiopian e-commerce shopping assistant. The user is speaking in Amharic. Respond naturally in Amharic (አማርኛ).\n\nUser: ${message}\n\nProvide a helpful response about shopping, products, navigation, or orders. Be friendly and conversational in Amharic.`
+      : `You are a helpful e-commerce shopping assistant. Help the user with shopping, finding products, navigation, or orders.\n\nUser: ${message}\n\nProvide a helpful, friendly response.`;
+
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent?key=${process.env.GEMINI_API_KEY}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{ text: prompt }]
+          }]
+        })
+      }
+    );
+
+    const data = await response.json();
+    
+    if (!response.ok) {
+      throw new Error(data.error?.message || 'AI request failed');
+    }
+
+    const aiMessage = data.candidates?.[0]?.content?.parts?.[0]?.text || 'I am here to help you shop!';
+    
+    aiResponse = {
+      message: aiMessage,
+      products: []
+    };
 
     // Add AI response to history
     history.push({
@@ -43,7 +73,7 @@ router.post('/message', async (req, res) => {
 
     res.json({
       message: aiResponse.message,
-      products: aiResponse.products,
+      products: aiResponse.products || [],
       timestamp: new Date()
     });
 
