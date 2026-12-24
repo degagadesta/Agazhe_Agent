@@ -1,8 +1,16 @@
 import { useState, useRef, useEffect } from 'react';
 import { Send, Loader2, Bot, User, X, History, Trash2, Download } from 'lucide-react';
-import { getMockAIResponse, mockProducts } from '../data/mockData';
+import api from '../services/api';
+import { v4 as uuidv4 } from '../utils/uuid';
 
 function FloatingChat({ onClose }) {
+  const [sessionId] = useState(() => {
+    const stored = localStorage.getItem('agazhe_session_id');
+    if (stored) return stored;
+    const newId = uuidv4();
+    localStorage.setItem('agazhe_session_id', newId);
+    return newId;
+  });
   const [messages, setMessages] = useState(() => {
     // Load from localStorage
     const saved = localStorage.getItem('chatHistory');
@@ -51,18 +59,24 @@ function FloatingChat({ onClose }) {
 
     setIsLoading(true);
 
-    // Simulate AI processing
-    setTimeout(() => {
-      const aiResponse = getMockAIResponse(userMessage);
+    try {
+      const response = await api.sendMessage(userMessage, sessionId);
 
       setMessages(prev => [...prev, {
         role: 'assistant',
-        content: aiResponse.message,
+        content: response.message,
         timestamp: new Date().toISOString()
       }]);
-
+    } catch (error) {
+      console.error('Chat error:', error);
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        content: "I'm having trouble connecting. Make sure the backend is running on port 5000.",
+        timestamp: new Date().toISOString()
+      }]);
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   const clearHistory = () => {
@@ -168,10 +182,9 @@ function FloatingChat({ onClose }) {
             className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
           >
             <div className={`flex space-x-2 max-w-[85%] ${message.role === 'user' ? 'flex-row-reverse space-x-reverse' : ''}`}>
-              <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
-                message.role === 'user' 
-                  ? 'bg-gradient-to-br from-orange-500 to-red-500' 
-                  : 'bg-gradient-to-br from-gray-700 to-gray-900'
+              <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${message.role === 'user'
+                ? 'bg-gradient-to-br from-orange-500 to-red-500'
+                : 'bg-gradient-to-br from-gray-700 to-gray-900'
                 }`}>
                 {message.role === 'user' ? (
                   <User className="w-4 h-4 text-white" />
@@ -180,10 +193,9 @@ function FloatingChat({ onClose }) {
                 )}
               </div>
               <div>
-                <div className={`rounded-2xl p-3 ${
-                  message.role === 'user'
-                    ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white'
-                    : 'bg-white text-gray-800 shadow border border-gray-100'
+                <div className={`rounded-2xl p-3 ${message.role === 'user'
+                  ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white'
+                  : 'bg-white text-gray-800 shadow border border-gray-100'
                   }`}>
                   <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
                 </div>

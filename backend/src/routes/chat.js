@@ -1,9 +1,7 @@
 import express from 'express';
-import { chatWithAI } from '../services/aiService.js';
+import { chat } from '../services/ai.js';
 
 const router = express.Router();
-
-// Store conversation history temporarily (in production, use a database)
 const conversations = new Map();
 
 router.post('/message', async (req, res) => {
@@ -14,58 +12,37 @@ router.post('/message', async (req, res) => {
       return res.status(400).json({ error: 'Message is required' });
     }
 
-    // Get or create conversation history
-    let history = conversations.get(sessionId) || [];
+    const history = conversations.get(sessionId) || [];
 
-    // Add user message to history
-    history.push({
-      role: 'user',
-      content: message,
-      timestamp: new Date()
-    });
+    const response = await chat(message, history);
 
-    // Get AI response
-    const aiResponse = await chatWithAI(message, history);
+    history.push(
+      { role: 'user', content: message, timestamp: new Date() },
+      { role: 'assistant', content: response.message, timestamp: new Date() }
+    );
 
-    // Add AI response to history
-    history.push({
-      role: 'assistant',
-      content: aiResponse.message,
-      timestamp: new Date(),
-      products: aiResponse.products
-    });
-
-    // Store updated history (keep last 20 messages)
-    if (history.length > 20) {
-      history = history.slice(-20);
-    }
+    if (history.length > 20) history.splice(0, history.length - 20);
     conversations.set(sessionId, history);
 
     res.json({
-      message: aiResponse.message,
-      products: aiResponse.products,
-      timestamp: new Date()
+      message: response.message,
+      products: response.products || [],
+      timestamp: new Date().toISOString(),
     });
-
   } catch (error) {
     console.error('Chat error:', error);
-    res.status(500).json({ 
-      error: 'Failed to process message',
-      details: error.message 
-    });
+    res.status(500).json({ error: 'Failed to process message' });
   }
 });
 
 router.get('/history/:sessionId', (req, res) => {
-  const { sessionId } = req.params;
-  const history = conversations.get(sessionId) || [];
+  const history = conversations.get(req.params.sessionId) || [];
   res.json({ history });
 });
 
 router.delete('/history/:sessionId', (req, res) => {
-  const { sessionId } = req.params;
-  conversations.delete(sessionId);
-  res.json({ message: 'Conversation history cleared' });
+  conversations.delete(req.params.sessionId);
+  res.json({ message: 'History cleared' });
 });
 
 export default router;

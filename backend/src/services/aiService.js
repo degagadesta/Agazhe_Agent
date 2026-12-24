@@ -1,7 +1,11 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { products, searchProducts, getProductsByCategory, getProductsInPriceRange } from '../data/products.js';
+import { products, searchProducts, getProductsByCategory, getProductsInPriceRange, getProductById } from '../data/products.js';
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+if (!process.env.GEMINI_API_KEY) {
+  console.error('⚠️  GEMINI_API_KEY is not set in environment variables');
+}
+
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || 'dummy-key');
 
 // Function calling definitions
 const tools = [
@@ -102,7 +106,7 @@ function executeFunction(functionName, args) {
 
 export async function chatWithAI(userMessage, conversationHistory = []) {
   try {
-    const model = genAI.getGenerativeModel({ 
+    const model = genAI.getGenerativeModel({
       model: 'gemini-pro',
       generationConfig: {
         temperature: 0.7,
@@ -157,17 +161,17 @@ Remember: You have access to real product data. Use the function calls to retrie
     // Check if AI wants to call functions (simulated function calling)
     // For demo purposes, we'll use simple keyword matching
     let functionResults = null;
-    
-    if (userMessage.toLowerCase().includes('search') || 
-        userMessage.toLowerCase().includes('looking for') ||
-        userMessage.toLowerCase().includes('show me') ||
-        userMessage.toLowerCase().includes('find')) {
-      
+
+    if (userMessage.toLowerCase().includes('search') ||
+      userMessage.toLowerCase().includes('looking for') ||
+      userMessage.toLowerCase().includes('show me') ||
+      userMessage.toLowerCase().includes('find')) {
+
       // Extract search terms
       const searchTerms = userMessage.toLowerCase()
         .replace(/search|looking for|show me|find|i want|i need/g, '')
         .trim();
-      
+
       if (searchTerms) {
         functionResults = searchProducts(searchTerms);
       }

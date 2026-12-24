@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, Loader2, Bot, User } from 'lucide-react';
-import { getMockAIResponse, mockProducts } from '../data/mockData';
+import { Send, Loader2, Bot, User, Sparkles } from 'lucide-react';
+import api from '../services/api';
 
-function ChatInterface({ onProductsRecommended }) {
+function ChatInterface({ onProductsRecommended, sessionId }) {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
@@ -38,27 +38,35 @@ function ChatInterface({ onProductsRecommended }) {
 
     setIsLoading(true);
 
-    // Simulate AI processing delay
-    setTimeout(() => {
-      const aiResponse = getMockAIResponse(userMessage);
+    try {
+      // Call real backend API
+      const response = await api.sendMessage(userMessage, sessionId);
 
       // Add AI response
       setMessages(prev => [...prev, {
         role: 'assistant',
-        content: aiResponse.message,
-        timestamp: new Date()
+        content: response.message,
+        timestamp: new Date(response.timestamp)
       }]);
 
-      // Update recommended products if any
-      if (aiResponse.products && aiResponse.products.length > 0) {
-        const products = aiResponse.products.map(id =>
-          mockProducts.find(p => p.id === id)
-        ).filter(Boolean);
-        onProductsRecommended(products);
+      // Update recommended products
+      if (response.products && response.products.length > 0) {
+        onProductsRecommended(response.products);
       }
-
+    } catch (error) {
+      console.error('Chat error:', error);
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        content: "I'm having trouble connecting right now. Please make sure the backend server is running on port 5000.",
+        timestamp: new Date()
+      }]);
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
+  };
+
+  const handleSuggestedClick = (question) => {
+    setInput(question);
   };
 
   const suggestedQuestions = [
@@ -94,10 +102,9 @@ function ChatInterface({ onProductsRecommended }) {
             className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
           >
             <div className={`flex space-x-2 max-w-[85%] ${message.role === 'user' ? 'flex-row-reverse space-x-reverse' : ''}`}>
-              <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
-                message.role === 'user' 
-                  ? 'bg-gradient-to-br from-orange-500 to-red-500' 
-                  : 'bg-gradient-to-br from-gray-700 to-gray-900'
+              <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${message.role === 'user'
+                ? 'bg-gradient-to-br from-orange-500 to-red-500'
+                : 'bg-gradient-to-br from-gray-700 to-gray-900'
                 }`}>
                 {message.role === 'user' ? (
                   <User className="w-4 h-4 text-white" />
@@ -106,10 +113,9 @@ function ChatInterface({ onProductsRecommended }) {
                 )}
               </div>
               <div>
-                <div className={`rounded-2xl p-3.5 ${
-                  message.role === 'user'
-                    ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white'
-                    : 'bg-white text-gray-800 shadow-md border border-gray-100'
+                <div className={`rounded-2xl p-3.5 ${message.role === 'user'
+                  ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white'
+                  : 'bg-white text-gray-800 shadow-md border border-gray-100'
                   }`}>
                   <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
                 </div>

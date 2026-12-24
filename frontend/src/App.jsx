@@ -1,88 +1,92 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import ProductGrid from './components/ProductGrid';
 import Cart from './components/Cart';
 import Header from './components/Header';
 import WelcomeBanner from './components/WelcomeBanner';
 import FloatingAssistant from './components/FloatingAssistant';
-import { mockProducts } from './data/mockData';
+import { v4 as uuidv4 } from './utils/uuid';
+import api from './services/api';
 
 function App() {
+  const [sessionId] = useState(() => {
+    const stored = localStorage.getItem('agazhe_session_id');
+    if (stored) return stored;
+    const newId = uuidv4();
+    localStorage.setItem('agazhe_session_id', newId);
+    return newId;
+  });
+
   const [cart, setCart] = useState({ items: [], total: 0, subtotal: 0, tax: 0 });
   const [showCart, setShowCart] = useState(false);
   const [showWelcome, setShowWelcome] = useState(true);
-  const [view, setView] = useState('home'); // 'home', 'products', 'productDetail'
+  const [view, setView] = useState('home');
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [products, setProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const TAX_RATE = 0.15; // 15% tax
+  const TAX_RATE = 0.15;
 
-  const handleAddToCart = (productId, quantity = 1) => {
-    const product = mockProducts.find(p => p.id === productId);
-    if (!product) return;
-
-    setCart(prevCart => {
-      const existingItem = prevCart.items.find(item => item.productId === productId);
-
-      let newItems;
-      if (existingItem) {
-        newItems = prevCart.items.map(item =>
-          item.productId === productId
-            ? { ...item, quantity: item.quantity + quantity }
-            : item
-        );
-      } else {
-        newItems = [...prevCart.items, {
-          productId: product.id,
-          name: product.name,
-          price: product.price,
-          quantity: quantity,
-          image: product.image
-        }];
+  // Load products on mount
+  useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        const data = await api.getProducts();
+        setProducts(data.products || []);
+      } catch (error) {
+        console.error('Failed to load products:', error);
       }
+    };
+    loadProducts();
+  }, []);
 
-      const subtotal = newItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-      const tax = subtotal * TAX_RATE;
-      const total = subtotal + tax;
-      
-      return { items: newItems, total, subtotal, tax };
-    });
-  };
+  // Load cart on mount
+  useEffect(() => {
+    const loadCart = async () => {
+      try {
+        const data = await api.getCart(sessionId);
+        if (data.cart) {
+          setCart(data.cart);
+        }
+      } catch (error) {
+        console.error('Failed to load cart:', error);
+      }
+    };
+    loadCart();
+  }, [sessionId]);
 
-  const handleUpdateQuantity = (productId, quantity) => {
-    if (quantity <= 0) {
-      handleRemoveFromCart(productId);
-      return;
+  const handleAddToCart = async (productId, quantity = 1) => {
+    if (isLoading) return;
+
+    setIsLoading(true);
+    try {
+      const data = await api.addToCart(sessionId, productId, quantity);
+      setCart(data.cart);
+    } catch (error) {
+      console.error('Failed to add to cart:', error);
+      alert('Failed to add item. Make sure backend is running.');
+    } finally {
+      setIsLoading(false);
     }
-
-    setCart(prevCart => {
-      const newItems = prevCart.items.map(item =>
-        item.productId === productId
-          ? { ...item, quantity: quantity }
-          : item
-      );
-
-      const subtotal = newItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-      const tax = subtotal * TAX_RATE;
-      const total = subtotal + tax;
-      
-      return { items: newItems, total, subtotal, tax };
-    });
   };
 
-  const handleRemoveFromCart = (productId) => {
-    setCart(prevCart => {
-      const newItems = prevCart.items.filter(item => item.productId !== productId);
-      const subtotal = newItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-      const tax = subtotal * TAX_RATE;
-      const total = subtotal + tax;
-      
-      return { items: newItems, total, subtotal, tax };
-    });
+  const handleRemoveFromCart = async (productId) => {
+    if (isLoading) return;
+
+    setIsLoading(true);
+    try {
+      const data = await api.removeFromCart(sessionId, productId);
+      setCart(data.cart);
+    } catch (error) {
+      console.error('Failed to remove item:', error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleViewProductDetail = (productId) => {
-    const product = mockProducts.find(p => p.id === productId);
+    const product = products.find(p => p.id === productId);
     setSelectedProduct(product);
     setView('productDetail');
   };
@@ -99,7 +103,7 @@ function App() {
 
   // Filter products based on search and category
   const getFilteredProducts = () => {
-    let filtered = mockProducts;
+    let filtered = products;
 
     if (selectedCategory !== 'All') {
       filtered = filtered.filter(p => p.category === selectedCategory);
@@ -107,7 +111,7 @@ function App() {
 
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(p => 
+      filtered = filtered.filter(p =>
         p.name.toLowerCase().includes(query) ||
         p.description.toLowerCase().includes(query) ||
         p.category.toLowerCase().includes(query)
@@ -117,7 +121,7 @@ function App() {
     return filtered;
   };
 
-  const categories = ['All', ...new Set(mockProducts.map(p => p.category))];
+  const categories = ['All', ...new Set(products.map(p => p.category))];
   const filteredProducts = getFilteredProducts();
 
   return (
@@ -141,7 +145,7 @@ function App() {
                 <div>
                   <h2 className="text-2xl font-bold mb-4 text-gray-800">Featured Products</h2>
                   <ProductGrid
-                    products={mockProducts.slice(0, 6)}
+                    products={products.slice(0, 6)}
                     onAddToCart={handleAddToCart}
                     onViewDetail={handleViewProductDetail}
                   />
@@ -164,11 +168,10 @@ function App() {
                       <button
                         key={category}
                         onClick={() => setSelectedCategory(category)}
-                        className={`px-4 py-2 rounded-full text-sm font-medium transition ${
-                          selectedCategory === category
-                            ? 'bg-orange-500 text-white'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                        }`}
+                        className={`px-4 py-2 rounded-full text-sm font-medium transition ${selectedCategory === category
+                          ? 'bg-orange-500 text-white'
+                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                          }`}
                       >
                         {category}
                       </button>
@@ -208,7 +211,7 @@ function App() {
                 >
                   <span className="mr-2">←</span> Back to products
                 </button>
-                
+
                 <div className="grid md:grid-cols-2 gap-6 p-6">
                   {/* Product Image */}
                   <div>
@@ -230,7 +233,7 @@ function App() {
                     <h1 className="text-3xl font-bold text-gray-800 mt-2 mb-4">
                       {selectedProduct.name}
                     </h1>
-                    
+
                     <div className="flex items-baseline mb-4">
                       <span className="text-4xl font-bold text-orange-500">
                         {selectedProduct.price.toLocaleString()} ETB
@@ -238,13 +241,12 @@ function App() {
                     </div>
 
                     <div className="mb-6">
-                      <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
-                        selectedProduct.stock > 10
-                          ? 'bg-green-100 text-green-800'
-                          : selectedProduct.stock > 0
+                      <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${selectedProduct.stock > 10
+                        ? 'bg-green-100 text-green-800'
+                        : selectedProduct.stock > 0
                           ? 'bg-yellow-100 text-yellow-800'
                           : 'bg-red-100 text-red-800'
-                      }`}>
+                        }`}>
                         {selectedProduct.stock > 0 ? `${selectedProduct.stock} in stock` : 'Out of stock'}
                       </span>
                     </div>
@@ -288,7 +290,6 @@ function App() {
               <Cart
                 cart={cart}
                 onRemoveItem={handleRemoveFromCart}
-                onUpdateQuantity={handleUpdateQuantity}
               />
             </div>
           </div>
@@ -296,7 +297,7 @@ function App() {
       </div>
 
       {/* Floating AI Assistant */}
-      <FloatingAssistant />
+      <FloatingAssistant sessionId={sessionId} />
     </div>
   );
 }
