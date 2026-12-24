@@ -1,15 +1,14 @@
 import { useState } from 'react';
-import ChatInterface from './components/ChatInterface';
 import ProductGrid from './components/ProductGrid';
 import Cart from './components/Cart';
 import Header from './components/Header';
 import WelcomeBanner from './components/WelcomeBanner';
+import FloatingAssistant from './components/FloatingAssistant';
 import { mockProducts } from './data/mockData';
 
 function App() {
   const [cart, setCart] = useState({ items: [], total: 0, subtotal: 0, tax: 0 });
   const [showCart, setShowCart] = useState(false);
-  const [recommendedProducts, setRecommendedProducts] = useState([]);
   const [showWelcome, setShowWelcome] = useState(true);
   const [view, setView] = useState('home'); // 'home', 'products', 'productDetail'
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -17,11 +16,6 @@ function App() {
   const [selectedCategory, setSelectedCategory] = useState('All');
 
   const TAX_RATE = 0.15; // 15% tax
-
-  const handleProductsRecommended = (products) => {
-    setRecommendedProducts(products);
-    setView('home');
-  };
 
   const handleAddToCart = (productId, quantity = 1) => {
     const product = mockProducts.find(p => p.id === productId);
@@ -143,24 +137,8 @@ function App() {
               <>
                 {showWelcome && <WelcomeBanner onDismiss={() => setShowWelcome(false)} />}
 
-                <ChatInterface
-                  onProductsRecommended={handleProductsRecommended}
-                />
-
-                {/* Recommended Products */}
-                {recommendedProducts.length > 0 && (
-                  <div className="mt-6">
-                    <h2 className="text-2xl font-bold mb-4 text-gray-800">Recommended Products</h2>
-                    <ProductGrid
-                      products={recommendedProducts}
-                      onAddToCart={handleAddToCart}
-                      onViewDetail={handleViewProductDetail}
-                    />
-                  </div>
-                )}
-
                 {/* Featured Products */}
-                <div className="mt-6">
+                <div>
                   <h2 className="text-2xl font-bold mb-4 text-gray-800">Featured Products</h2>
                   <ProductGrid
                     products={mockProducts.slice(0, 6)}
@@ -316,6 +294,9 @@ function App() {
           </div>
         </div>
       </div>
+
+      {/* Floating AI Assistant */}
+      <FloatingAssistant />
     </div>
   );
 }
