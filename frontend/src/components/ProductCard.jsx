@@ -11,55 +11,67 @@ function ProductCard({ product, onAddToCart, onViewDetails, compact = false }) {
   if (compact) {
     // Compact horizontal chat version - small card
     return (
-      <div className="bg-gray-50 border border-gray-200 rounded-lg hover:border-orange-300 transition-all duration-200 overflow-hidden flex items-center gap-2 p-2">
-        {/* Small Image */}
-        <div className="relative w-16 h-16 bg-gray-100 rounded-md overflow-hidden flex-shrink-0">
-          <img
-            src={product.image}
-            alt={product.name}
-            className="w-full h-full object-cover"
-          />
-          {product.stock === 0 && (
-            <div className="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center">
-              <span className="text-white text-[10px] font-semibold">Out</span>
-            </div>
-          )}
-        </div>
-
-        {/* Content */}
-        <div className="flex-1 min-w-0">
-          <h4 className="font-semibold text-xs text-gray-900 line-clamp-1">
-            {product.name}
-          </h4>
-          <div className="flex items-baseline gap-1 mt-0.5">
-            <span className="text-sm font-bold text-orange-600">
-              {formatPrice(product.price)}
-            </span>
-            <span className="text-[10px] text-gray-500">ETB</span>
+      <div className="bg-gray-50 border border-gray-200 rounded-lg hover:border-orange-300 transition-all duration-200 overflow-hidden">
+        <div className="flex items-center gap-2 p-2">
+          {/* Small Image */}
+          <div className="relative w-16 h-16 bg-gray-100 rounded-md overflow-hidden flex-shrink-0">
+            <img
+              src={product.image}
+              alt={product.name}
+              className="w-full h-full object-cover"
+            />
+            {product.stock === 0 && (
+              <div className="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center">
+                <span className="text-white text-[10px] font-semibold">Out</span>
+              </div>
+            )}
           </div>
-          {product.stock > 0 && product.stock < 5 && (
-            <span className="text-[10px] text-red-600 font-medium">Only {product.stock} left</span>
-          )}
+
+          {/* Content */}
+          <div className="flex-1 min-w-0">
+            <h4 className="font-semibold text-xs text-gray-900 line-clamp-1">
+              {product.name}
+            </h4>
+            <div className="flex items-baseline gap-1 mt-0.5">
+              <span className="text-sm font-bold text-orange-600">
+                {formatPrice(product.price)}
+              </span>
+              <span className="text-[10px] text-gray-500">ETB</span>
+            </div>
+            {product.stock > 0 && product.stock < 5 && (
+              <span className="text-[10px] text-red-600 font-medium">Only {product.stock} left</span>
+            )}
+          </div>
+
+          {/* Actions */}
+          <div className="flex flex-col gap-1 flex-shrink-0">
+            <button
+              onClick={() => onViewDetails(product)}
+              className="p-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded transition"
+              title="View"
+            >
+              <Eye className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => onAddToCart(product)}
+              disabled={product.stock === 0}
+              className="p-1.5 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 disabled:from-gray-300 disabled:to-gray-300 text-white rounded transition"
+              title="Add to Cart"
+            >
+              <ShoppingCart className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
 
-        {/* Actions */}
-        <div className="flex flex-col gap-1 flex-shrink-0">
-          <button
-            onClick={() => onViewDetails(product)}
-            className="p-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded transition"
-            title="View"
-          >
-            <Eye className="w-3.5 h-3.5" />
-          </button>
-          <button
-            onClick={() => onAddToCart(product)}
-            disabled={product.stock === 0}
-            className="p-1.5 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 disabled:from-gray-300 disabled:to-gray-300 text-white rounded transition"
-            title="Add to Cart"
-          >
-            <ShoppingCart className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        {/* AI Recommendation Reason - NEW */}
+        {product.reason && (
+          <div className="px-2 pb-2 pt-0">
+            <div className="text-[10px] text-gray-600 bg-blue-50 rounded px-2 py-1 flex items-start gap-1">
+              <Star className="w-3 h-3 text-blue-500 flex-shrink-0 mt-0.5" fill="currentColor" />
+              <span className="line-clamp-2">{product.reason}</span>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
