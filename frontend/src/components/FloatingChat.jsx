@@ -2,8 +2,9 @@ import { useState, useRef, useEffect } from 'react';
 import { Send, Loader2, Bot, User, X, History, Trash2, Download } from 'lucide-react';
 import api from '../services/api';
 import { v4 as uuidv4 } from '../utils/uuid';
+import ProductCard from './ProductCard';
 
-function FloatingChat({ onClose }) {
+function FloatingChat({ onClose, onViewProduct, onAddToCart }) {
   const [sessionId] = useState(() => {
     const stored = localStorage.getItem('agazhe_session_id');
     if (stored) return stored;
@@ -21,7 +22,8 @@ function FloatingChat({ onClose }) {
       {
         role: 'assistant',
         content: "👋 Hi! I'm your AI shopping assistant. I can help you find products, compare options, and answer questions. What are you looking for?",
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
+        products: []
       }
     ];
   });
@@ -54,7 +56,8 @@ function FloatingChat({ onClose }) {
     setMessages(prev => [...prev, {
       role: 'user',
       content: userMessage,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
+      products: []
     }]);
 
     setIsLoading(true);
@@ -65,14 +68,16 @@ function FloatingChat({ onClose }) {
       setMessages(prev => [...prev, {
         role: 'assistant',
         content: response.message,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
+        products: response.products || []
       }]);
     } catch (error) {
       console.error('Chat error:', error);
       setMessages(prev => [...prev, {
         role: 'assistant',
         content: "I'm having trouble connecting. Make sure the backend is running on port 5000.",
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
+        products: []
       }]);
     } finally {
       setIsLoading(false);
@@ -84,7 +89,8 @@ function FloatingChat({ onClose }) {
       const initialMessage = {
         role: 'assistant',
         content: "👋 Chat history cleared! How can I help you today?",
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
+        products: []
       };
       setMessages([initialMessage]);
       localStorage.removeItem('chatHistory');
@@ -192,13 +198,42 @@ function FloatingChat({ onClose }) {
                   <Bot className="w-4 h-4 text-white" />
                 )}
               </div>
-              <div>
-                <div className={`rounded-2xl p-3 ${message.role === 'user'
-                  ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white'
+              <div className="flex-1">
+                <div className={`rounded-2xl ${message.role === 'user'
+                  ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white p-3'
                   : 'bg-white text-gray-800 shadow border border-gray-100'
                   }`}>
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
+                  {/* Text Content */}
+                  <div className={message.role === 'assistant' ? 'p-3' : ''}>
+                    <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
+                  </div>
+
+                  {/* Inline Product Cards - Inside the same card for assistant messages */}
+                  {message.role === 'assistant' && message.products && message.products.length > 0 && (
+                    <div className="px-3 pb-3 space-y-2 pt-2">
+                      <div className="flex items-center space-x-2">
+                        <div className="h-px flex-1 bg-gray-200"></div>
+                        <span className="text-xs text-gray-500 font-medium">
+                          {message.products.length} {message.products.length === 1 ? 'Product' : 'Products'} Found
+                        </span>
+                        <div className="h-px flex-1 bg-gray-200"></div>
+                      </div>
+                      {/* Vertical list of all products */}
+                      <div className="space-y-2 max-h-96 overflow-y-auto">
+                        {message.products.map((product) => (
+                          <ProductCard
+                            key={product.id}
+                            product={product}
+                            compact={true}
+                            onViewDetails={onViewProduct}
+                            onAddToCart={onAddToCart}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
+
                 <p className="text-xs text-gray-400 mt-1 px-1">
                   {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </p>

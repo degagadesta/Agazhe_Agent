@@ -3,7 +3,7 @@ import { Bot, MessageSquare, Mic, X } from 'lucide-react';
 import FloatingChat from './FloatingChat';
 import GeminiVoiceAssistant from './GeminiVoiceAssistant';
 
-function FloatingAssistant({ onNavigate, onAddToCart }) {
+function FloatingAssistant({ onNavigate, onAddToCart, onViewProduct }) {
   const [showMenu, setShowMenu] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [showVoice, setShowVoice] = useState(false);
@@ -18,11 +18,28 @@ function FloatingAssistant({ onNavigate, onAddToCart }) {
     setShowVoice(true);
   };
 
+  const handleViewProduct = (product) => {
+    if (onViewProduct) {
+      onViewProduct(product.id);
+      setShowChat(false); // Close chat when viewing product
+    }
+  };
+
+  const handleAddToCartFromChat = (product) => {
+    if (onAddToCart) {
+      onAddToCart(product.id, 1);
+    }
+  };
+
   return (
     <>
       {/* Floating Chat Window */}
       {showChat && (
-        <FloatingChat onClose={() => setShowChat(false)} />
+        <FloatingChat
+          onClose={() => setShowChat(false)}
+          onViewProduct={handleViewProduct}
+          onAddToCart={handleAddToCartFromChat}
+        />
       )}
 
       {/* Floating Gemini Voice Window */}
