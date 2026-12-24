@@ -65,11 +65,19 @@ function FloatingChat({ onClose, onViewProduct, onAddToCart }) {
     try {
       const response = await api.sendMessage(userMessage, sessionId);
 
+      // Show cart notification if cart was updated
+      if (response.cart) {
+        // Could add a toast notification here
+        console.log('Cart updated:', response.cart);
+      }
+
       setMessages(prev => [...prev, {
         role: 'assistant',
         content: response.message,
         timestamp: new Date().toISOString(),
-        products: response.products || []
+        products: response.products || [],
+        language: response.language,
+        cart: response.cart
       }]);
     } catch (error) {
       console.error('Chat error:', error);
