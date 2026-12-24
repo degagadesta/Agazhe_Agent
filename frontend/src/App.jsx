@@ -2,14 +2,12 @@ import { useState } from 'react';
 import ProductGrid from './components/ProductGrid';
 import Cart from './components/Cart';
 import Header from './components/Header';
-import WelcomeBanner from './components/WelcomeBanner';
 import FloatingAssistant from './components/FloatingAssistant';
-import { mockProducts } from './data/mockData';
+import { mockProducts, categories } from './data/mockData';
 
 function App() {
   const [cart, setCart] = useState({ items: [], total: 0, subtotal: 0, tax: 0 });
   const [showCart, setShowCart] = useState(false);
-  const [showWelcome, setShowWelcome] = useState(true);
   const [view, setView] = useState('home'); // 'home', 'products', 'productDetail'
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -117,7 +115,6 @@ function App() {
     return filtered;
   };
 
-  const categories = ['All', ...new Set(mockProducts.map(p => p.category))];
   const filteredProducts = getFilteredProducts();
 
   return (
@@ -135,8 +132,6 @@ function App() {
           <div className="lg:col-span-2">
             {view === 'home' && (
               <>
-                {showWelcome && <WelcomeBanner onDismiss={() => setShowWelcome(false)} />}
-
                 {/* Featured Products */}
                 <div>
                   <h2 className="text-2xl font-bold mb-4 text-gray-800">Featured Products</h2>
@@ -160,17 +155,18 @@ function App() {
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {categories.map(category => (
+                    {categories.map(({ name, icon }) => (
                       <button
-                        key={category}
-                        onClick={() => setSelectedCategory(category)}
-                        className={`px-4 py-2 rounded-full text-sm font-medium transition ${
-                          selectedCategory === category
-                            ? 'bg-orange-500 text-white'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        key={name}
+                        onClick={() => setSelectedCategory(name)}
+                        className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+                          selectedCategory === name
+                            ? 'bg-orange-500 text-white shadow-md shadow-orange-200'
+                            : 'bg-gray-100 text-gray-700 hover:bg-orange-50 hover:text-orange-600'
                         }`}
                       >
-                        {category}
+                        <span>{icon}</span>
+                        <span>{name}</span>
                       </button>
                     ))}
                   </div>
