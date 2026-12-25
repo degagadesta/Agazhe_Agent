@@ -1,10 +1,22 @@
 import { useState } from 'react';
-import { Bot } from 'lucide-react';
+import { Bot, MessageSquare, Mic, X } from 'lucide-react';
 import FloatingChat from './FloatingChat';
+import GeminiVoiceAssistant from './GeminiVoiceAssistant';
 
 function FloatingAssistant({ onNavigate, onAddToCart, onViewProduct, onRemoveFromCart, onFilterProducts, sessionId }) {
   const [showMenu, setShowMenu] = useState(false);
   const [showChat, setShowChat] = useState(false);
+  const [showVoice, setShowVoice] = useState(false);
+
+  const handleChatClick = () => {
+    setShowMenu(false);
+    setShowChat(true);
+  };
+
+  const handleVoiceClick = () => {
+    setShowMenu(false);
+    setShowVoice(true);
+  };
 
   const handleViewProduct = (product) => {
     if (onViewProduct) {
@@ -32,7 +44,7 @@ function FloatingAssistant({ onNavigate, onAddToCart, onViewProduct, onRemoveFro
 
       {/* Floating Gemini Voice Window */}
       {showVoice && (
-        <GeminiVoiceAssistant 
+        <GeminiVoiceAssistant
           onClose={() => setShowVoice(false)}
           onAddToCart={onAddToCart}
           onRemoveFromCart={onRemoveFromCart}
@@ -80,7 +92,7 @@ function FloatingAssistant({ onNavigate, onAddToCart, onViewProduct, onRemoveFro
       {/* Main Floating Button */}
       {!showChat && !showVoice && (
         <button
-          onClick={() => setShowChat(true)}
+          onClick={() => setShowMenu(!showMenu)}
           className="fixed bottom-6 right-6 z-50 group"
         >
           <div className="relative">
