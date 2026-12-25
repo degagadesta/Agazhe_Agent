@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Bot } from 'lucide-react';
 import FloatingChat from './FloatingChat';
 
-function FloatingAssistant({ onNavigate, onAddToCart, onViewProduct, onRemoveFromCart, onFilterProducts }) {
+function FloatingAssistant({ onNavigate, onAddToCart, onViewProduct, onRemoveFromCart, onUpdateQuantity, onFilterProducts, sessionId }) {
   const [showChat, setShowChat] = useState(false);
 
   const handleViewProduct = (productIdOrProduct) => {
@@ -13,8 +13,13 @@ function FloatingAssistant({ onNavigate, onAddToCart, onViewProduct, onRemoveFro
     }
   };
 
-  const handleAddToCartFromChat = (productId, quantity) => {
-    if (onAddToCart) onAddToCart(productId, quantity);
+  const handleAddToCartFromChat = (productIdOrProduct, quantity = 1) => {
+    if (onAddToCart) {
+      // Handle both cases: direct productId (from voice) or product object (from chat)
+      const productId = typeof productIdOrProduct === 'object' ? productIdOrProduct.id : productIdOrProduct;
+      console.log('🛒 FloatingAssistant: Adding to cart:', productId, quantity);
+      onAddToCart(productId, quantity);
+    }
   };
 
   return (
@@ -26,6 +31,9 @@ function FloatingAssistant({ onNavigate, onAddToCart, onViewProduct, onRemoveFro
           onNavigate={onNavigate}
           onViewProduct={handleViewProduct}
           onAddToCart={handleAddToCartFromChat}
+          onRemoveFromCart={onRemoveFromCart}
+          onUpdateQuantity={onUpdateQuantity}
+          onFilterProducts={onFilterProducts}
         />
       )}
 

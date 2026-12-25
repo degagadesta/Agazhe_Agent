@@ -6,7 +6,6 @@ import {
 import api from '../services/api';
 import { v4 as uuidv4 } from '../utils/uuid';
 import ProductCard from './ProductCard';
-
 import VoicePanel from './VoicePanelSimple';
 
 function FloatingChat({

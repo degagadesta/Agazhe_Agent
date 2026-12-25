@@ -113,11 +113,35 @@ function App() {
 
   // Handle filtering products from voice/chat assistant
   const handleFilterProducts = (products, label) => {
+    console.log('🎯 🎯 🎯 App.jsx handleFilterProducts CALLED!', {
+      productsCount: products.length,
+      label: label,
+      firstProduct: products[0]?.name,
+      allProducts: products.map(p => p.name)
+    });
+    
+    console.log('⚙️ Current state before update:', {
+      currentView: view,
+      currentFilterLabel: filterLabel,
+      currentFilteredCount: filteredProductsList.length
+    });
+    
     setFilteredProductsList(products);
     setFilterLabel(label);
     setSelectedCategory('All');
     setSearchQuery('');
     setView('products');
+    
+    console.log('✅ ✅ ✅ State updated! New values:', {
+      newView: 'products',
+      newLabel: label,
+      newProductCount: products.length
+    });
+    
+    // Force a re-render check
+    setTimeout(() => {
+      console.log('🔄 After state update - checking view:', view);
+    }, 100);
   };
 
   // Filter products based on search and category

@@ -67,6 +67,45 @@ router.delete('/:sessionId/items/:productId', (req, res) => {
   res.json({ cart });
 });
 
+// Update item quantity in cart
+router.put('/:sessionId/items/:productId', (req, res) => {
+  const { sessionId, productId } = req.params;
+  const { quantity } = req.body;
+
+  if (!quantity || quantity < 0) {
+    return res.status(400).json({ error: 'Invalid quantity' });
+  }
+
+  let cart = carts.get(sessionId);
+  if (!cart) {
+    return res.status(404).json({ error: 'Cart not found' });
+  }
+
+  const item = cart.items.find(item => item.productId === parseInt(productId));
+  if (!item) {
+    return res.status(404).json({ error: 'Item not found in cart' });
+  }
+
+  // Check product stock
+  const product = getProductById(parseInt(productId));
+  if (!product) {
+    return res.status(404).json({ error: 'Product not found' });
+  }
+
+  if (product.stock < quantity) {
+    return res.status(400).json({ error: 'Insufficient stock' });
+  }
+
+  // Update quantity
+  item.quantity = quantity;
+
+  // Recalculate total
+  cart.total = cart.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  
+  carts.set(sessionId, cart);
+  res.json({ cart });
+});
+
 // Clear cart
 router.delete('/:sessionId', (req, res) => {
   const { sessionId } = req.params;

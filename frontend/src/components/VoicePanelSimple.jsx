@@ -9,6 +9,33 @@ function VoicePanel({
   onNavigate, 
   sessionId 
 }) {
+  // Debug: Log props
+  console.log('🔍 VoicePanel mounted with props:', {
+    hasOnAddToCart: !!onAddToCart,
+    hasOnRemoveFromCart: !!onRemoveFromCart,
+    hasOnUpdateQuantity: !!onUpdateQuantity,
+    hasOnFilterProducts: !!onFilterProducts,
+    hasOnNavigate: !!onNavigate,
+    sessionId,
+    onFilterProductsType: typeof onFilterProducts,
+    onNavigateType: typeof onNavigate
+  });
+
+  // Store refs to prevent closure issues
+  const onFilterProductsRef = useRef(onFilterProducts);
+  const onNavigateRef = useRef(onNavigate);
+  const onAddToCartRef = useRef(onAddToCart);
+  const onRemoveFromCartRef = useRef(onRemoveFromCart);
+  const onUpdateQuantityRef = useRef(onUpdateQuantity);
+  
+  useEffect(() => {
+    onFilterProductsRef.current = onFilterProducts;
+    onNavigateRef.current = onNavigate;
+    onAddToCartRef.current = onAddToCart;
+    onRemoveFromCartRef.current = onRemoveFromCart;
+    onUpdateQuantityRef.current = onUpdateQuantity;
+  }, [onFilterProducts, onNavigate, onAddToCart, onRemoveFromCart, onUpdateQuantity]);
+
   const [isConnected, setIsConnected] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -35,6 +62,9 @@ function VoicePanel({
           const { products } = await searchResponse.json();
           
           let filtered = products;
+          let filterDescription = '';
+          
+          // Apply filters
           if (args.query) {
             const query = args.query.toLowerCase();
             filtered = filtered.filter(p => 
@@ -43,20 +73,55 @@ function VoicePanel({
               p.description.toLowerCase().includes(query) ||
               p.subcategory?.toLowerCase().includes(query)
             );
+            filterDescription = args.query;
           }
-          if (args.maxPrice) filtered = filtered.filter(p => p.price <= args.maxPrice);
-          if (args.minPrice) filtered = filtered.filter(p => p.price >= args.minPrice);
-          if (args.category) filtered = filtered.filter(p => p.category.toLowerCase() === args.category.toLowerCase());
           
-          console.log('🔍 Filtered products:', filtered.length);
-          
-          if (onFilterProducts) {
-            onFilterProducts(filtered, args.query || args.category || 'search results');
-            console.log('✅ onFilterProducts called');
+          if (args.maxPrice && args.minPrice) {
+            filtered = filtered.filter(p => p.price >= args.minPrice && p.price <= args.maxPrice);
+            filterDescription = `${args.minPrice.toLocaleString()} - ${args.maxPrice.toLocaleString()} ETB`;
+          } else if (args.maxPrice) {
+            filtered = filtered.filter(p => p.price <= args.maxPrice);
+            filterDescription = `under ${args.maxPrice.toLocaleString()} ETB`;
+          } else if (args.minPrice) {
+            filtered = filtered.filter(p => p.price >= args.minPrice);
+            filterDescription = `above ${args.minPrice.toLocaleString()} ETB`;
           }
-          if (onNavigate) {
-            onNavigate('products');
-            console.log('✅ onNavigate called');
+          
+          if (args.category) {
+            filtered = filtered.filter(p => p.category.toLowerCase() === args.category.toLowerCase());
+            filterDescription = filterDescription ? `${filterDescription} in ${args.category}` : args.category;
+          }
+          
+          console.log('🔍 Filtered products:', filtered.length, 'with filter:', filterDescription);
+          console.log('📋 Filtered products list:', filtered.map(p => p.name));
+          
+          const filterProductsFn = onFilterProductsRef.current || onFilterProducts;
+          const navigateFn = onNavigateRef.current || onNavigate;
+          
+          console.log('🔧 Functions check:', {
+            filterProductsFn: typeof filterProductsFn,
+            navigateFn: typeof navigateFn,
+            hasRef: !!onFilterProductsRef.current,
+            hasProp: !!onFilterProducts
+          });
+          
+          if (filterProductsFn) {
+            console.log('🚀 CALLING onFilterProducts NOW with:', {
+              productCount: filtered.length,
+              label: filterDescription || 'search results'
+            });
+            filterProductsFn(filtered, filterDescription || 'search results');
+            console.log('✅ onFilterProducts called with label:', filterDescription);
+          } else {
+            console.error('❌ ❌ ❌ onFilterProducts is NOT AVAILABLE! Ref:', onFilterProductsRef.current, 'Prop:', onFilterProducts);
+          }
+          
+          if (navigateFn) {
+            console.log('🚀 CALLING onNavigate NOW to products page');
+            navigateFn('products');
+            console.log('✅ onNavigate called to products page');
+          } else {
+            console.error('❌ ❌ ❌ onNavigate is NOT AVAILABLE! Ref:', onNavigateRef.current, 'Prop:', onNavigate);
           }
           
           return {
@@ -74,9 +139,10 @@ function VoicePanel({
           const { product } = await productResponse.json();
           console.log('✅ Product fetched:', product.name);
           
-          if (onAddToCart) {
+          const addToCartFn = onAddToCartRef.current || onAddToCart;
+          if (addToCartFn) {
             console.log('🛒 Calling onAddToCart with:', args.productId, args.quantity || 1);
-            onAddToCart(args.productId, args.quantity || 1);
+            addToCartFn(args.productId, args.quantity || 1);
             console.log('✅ onAddToCart completed');
           } else {
             console.log('❌ onAddToCart is not defined!');
@@ -100,21 +166,24 @@ function VoicePanel({
         case 'update_cart_quantity':
           console.log('🔄 update_cart_quantity: Starting with args:', args);
           
+          const removeFromCartFn = onRemoveFromCartRef.current || onRemoveFromCart;
+          const updateQuantityFn = onUpdateQuantityRef.current || onUpdateQuantity;
+          
           // If quantity is 0 or less, remove the item
           if (args.quantity <= 0) {
             console.log('⚠️ Quantity is 0 or less, removing item');
             await fetch(`http://localhost:5000/api/cart/${sessionId}/items/${args.productId}`, { method: 'DELETE' });
-            if (onRemoveFromCart) {
-              onRemoveFromCart(args.productId);
+            if (removeFromCartFn) {
+              removeFromCartFn(args.productId);
               console.log('✅ onRemoveFromCart called');
             }
             return { success: true, action: 'removed', productId: args.productId };
           }
           
           // Update quantity
-          if (onUpdateQuantity) {
+          if (updateQuantityFn) {
             console.log('🔄 Calling onUpdateQuantity with:', args.productId, args.quantity);
-            onUpdateQuantity(args.productId, args.quantity);
+            updateQuantityFn(args.productId, args.quantity);
             console.log('✅ onUpdateQuantity completed');
           } else {
             console.log('❌ onUpdateQuantity is not defined!');
@@ -134,8 +203,9 @@ function VoicePanel({
         case 'remove_from_cart':
           console.log('🗑️ remove_from_cart: Starting with args:', args);
           await fetch(`http://localhost:5000/api/cart/${sessionId}/items/${args.productId}`, { method: 'DELETE' });
-          if (onRemoveFromCart) {
-            onRemoveFromCart(args.productId);
+          const removeCartFn = onRemoveFromCartRef.current || onRemoveFromCart;
+          if (removeCartFn) {
+            removeCartFn(args.productId);
             console.log('✅ onRemoveFromCart called');
           }
           return { success: true, productId: args.productId };
