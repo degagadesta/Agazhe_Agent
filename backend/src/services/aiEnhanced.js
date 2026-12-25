@@ -6,6 +6,7 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { functionDeclarations, functionHandlers } from './aiShoppingFunctions.js';
 import { checkoutFunctionDeclarations } from './checkoutFunctions.js';
+import { complaintFunctionDeclarations, complaintHandlers } from './complaintFunctions.js';
 import { products, categories } from '../data/products.js';
 import {
   getActiveGeminiKey,
@@ -117,6 +118,21 @@ CHECKOUT FUNCTIONS (use these when customer wants to buy):
 ✓ cancel_checkout — if customer wants to stop
 ✓ track_my_order — look up order by reference + phone
 
+COMPLAINT FUNCTIONS (use these for complaints and issues):
+✓ check_order_status — ALWAYS call this first when customer mentions an order problem. Gets real order data.
+✓ submit_complaint — create a complaint ticket when you cannot resolve the issue, or customer asks for a human
+✓ check_complaint_status — look up complaint by reference + phone, includes admin response if any
+
+COMPLAINT HANDLING RULES:
+1. When a customer mentions a problem, FIRST call check_order_status to get real data
+2. Try to explain/resolve using that real data (e.g. "your order is still processing, estimated 2-3 days")
+3. If the issue is beyond explanation (missing delivery, damaged item, refund request) → call submit_complaint
+4. If the customer says "I want to speak to a human" or "escalate" → immediately call submit_complaint
+5. NEVER promise refunds, replacements, or compensation — only the admin can authorize those
+6. NEVER invent order status or delivery information
+7. After submitting a complaint, ALWAYS read the complaint reference number to the customer
+8. When customer asks about their complaint, call check_complaint_status and read the admin response
+
 CHECKOUT CONVERSATION RULES:
 1. When customer says "checkout", "buy", "order", "purchase" → call start_checkout FIRST
 2. Collect info ONE field at a time in this order: name → phone → region → area/neighborhood → street address
@@ -136,6 +152,21 @@ PRODUCT RULES:
 ❌ NEVER invent products — only use data from function responses
 ❌ NEVER change prices
 ❌ NEVER add to cart without product name + price confirmation
+
+CHECKOUT CONVERSATION RULES:
+1. When customer says "checkout", "buy", "order", "purchase" → call start_checkout FIRST
+2. Collect info ONE field at a time in this order: name → phone → region → area/neighborhood → street address
+3. After collecting street, call get_checkout_summary and read it to the customer
+4. Ask "Would you like to place this order?" — wait for explicit YES
+5. Only call confirm_and_place_order after a clear YES
+6. NEVER ask for the same info twice
+7. If validation fails (bad phone, etc.) → explain the error and ask again
+8. Customer can say "cancel" or "stop" at any time → call cancel_checkout
+
+PAYMENT:
+- Currently only Cash on Delivery (COD) is available
+- Tell customers they pay when the order arrives — no upfront payment needed
+- Do NOT mention Telebirr, Chapa, or bank transfer as options
 
 RESPONSE STYLE:
 - Short, clear, conversational (2-3 sentences max per turn during checkout)
@@ -165,8 +196,12 @@ export async function chatWithFunctions(userMessage, history = [], sessionId = n
     return await chat(userMessage, history);
   }
 
-  // Combined function declarations: shopping + checkout
-  const allFunctionDeclarations = [...functionDeclarations, ...checkoutFunctionDeclarations];
+  // Combined function declarations: shopping + checkout + complaints
+  const allFunctionDeclarations = [
+    ...functionDeclarations,
+    ...checkoutFunctionDeclarations,
+    ...complaintFunctionDeclarations
+  ];
 
   try {
     return await withGeminiRetry(async (apiKey) => {
@@ -218,27 +253,29 @@ export async function chatWithFunctions(userMessage, history = [], sessionId = n
           console.log(`  📞 Calling: ${call.name}`, call.args);
 
           try {
-            // Check shopping functions first, then checkout functions
+            // Check shopping functions first, then checkout, then complaint functions
             const handler = functionHandlers[call.name];
             const isCheckoutFn = checkoutFunctionDeclarations.some(d => d.name === call.name);
+            const isComplaintFn = complaintFunctionDeclarations.some(d => d.name === call.name);
 
-            if (!handler && !isCheckoutFn) {
+            if (!handler && !isCheckoutFn && !isComplaintFn) {
               throw new Error(`Unknown function: ${call.name}`);
             }
 
             let functionResult;
 
             if (isCheckoutFn) {
-              // Checkout functions need the route handler to execute them with cart data
-              // Return a marker so the route handler picks it up
               functionResult = {
                 success: true,
                 _deferToRouteHandler: true,
                 _functionName: call.name,
                 _args: { ...call.args, sessionId: call.args.sessionId || sessionId }
               };
-              // Signal to route handler
               checkoutAction = { name: call.name, args: { ...call.args, sessionId: call.args.sessionId || sessionId } };
+            } else if (isComplaintFn) {
+              // Complaint functions execute directly — they only need DB access
+              const complaintHandler = complaintHandlers[call.name];
+              functionResult = await complaintHandler(call.args);
             } else {
               functionResult = handler(call.args);
             }

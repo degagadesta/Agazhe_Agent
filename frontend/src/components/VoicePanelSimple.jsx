@@ -333,6 +333,64 @@ function VoicePanel({
           const trackData = await trackRes.json();
           return { success: true, ...trackData };
         }
+
+        // ── Complaint functions ──────────────────────────────────────────
+        case 'check_order_status': {
+          const statusRes = await fetch(`${API_BASE}/orders/track?orderRef=${encodeURIComponent(args.orderReference)}&phone=${encodeURIComponent(args.phoneNumber)}`);
+          if (!statusRes.ok) return { success: false, error: 'Order not found with that reference and phone.' };
+          const statusData = await statusRes.json();
+          const o = statusData.order;
+          return {
+            success: true,
+            orderReference: o.orderReference,
+            orderStatus: o.orderStatus,
+            paymentStatus: o.paymentStatus,
+            total: o.total,
+            deliveryAddress: o.deliveryAddress,
+            itemCount: o.items?.length || 0,
+            createdAt: o.createdAt
+          };
+        }
+
+        case 'submit_complaint': {
+          const complaintRes = await fetch(`${API_BASE}/complaints`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              customerName: args.customerName || '',
+              customerPhone: args.customerPhone,
+              orderReference: args.orderReference || '',
+              category: args.category || 'OTHER',
+              complaintText: args.complaintText,
+              escalationReason: args.escalationReason || 'Voice assistant escalated issue'
+            })
+          });
+          const complaintData = await complaintRes.json();
+          if (!complaintRes.ok) return { success: false, error: complaintData.error || 'Failed to submit complaint.' };
+          return {
+            success: true,
+            complaintReference: complaintData.complaint?.complaintReference,
+            duplicate: complaintData.duplicate || false,
+            message: `Complaint reference: ${complaintData.complaint?.complaintReference}`
+          };
+        }
+
+        case 'check_complaint_status': {
+          const checkRes = await fetch(`${API_BASE}/complaints/track?ref=${encodeURIComponent(args.complaintReference)}&phone=${encodeURIComponent(args.phoneNumber)}`);
+          if (!checkRes.ok) return { success: false, error: 'Complaint not found.' };
+          const checkData = await checkRes.json();
+          const c = checkData.complaint;
+          const latest = c.adminResponses?.length > 0 ? c.adminResponses[c.adminResponses.length - 1] : null;
+          return {
+            success: true,
+            complaintReference: c.complaintReference,
+            status: c.status,
+            category: c.category,
+            latestAdminResponse: latest ? latest.text : null,
+            hasResponse: !!latest,
+            message: latest ? `Admin responded: ${latest.text}` : 'Your complaint is still being reviewed.'
+          };
+        }
         
         default:
           return { error: 'Unknown function' };
@@ -369,7 +427,7 @@ function VoicePanel({
         
         const systemPrompt = language === 'am'
           ? 'Agazhe shopping assistant. Use search_products for products. For checkout: start_checkout -> collect name/phone/region/area/street -> confirm_and_place_order. Cash on Delivery only.'
-          : `You are Agazhe shopping assistant. Use search_products for product queries. For checkout: when user says buy/checkout/order, call start_checkout. Collect ONE field at a time (name, phone, region, area, street) using save_customer_info. After collecting all fields, summarize and ask for confirmation. Only call confirm_and_place_order after explicit YES. Payment is Cash on Delivery only. Always pass sessionId="${sessionId}" to checkout functions.`;
+          : `You are Agazhe shopping assistant. Use search_products for product queries. For checkout: when user says buy/checkout/order, call start_checkout, collect ONE field at a time (name, phone, region, area, street) using save_customer_info, then confirm_and_place_order after explicit YES. Payment is Cash on Delivery only. For complaints: ALWAYS call check_order_status first to get real order data, try to resolve by explaining. If issue cannot be resolved (missing delivery, damaged item, refund) call submit_complaint — you need customerPhone and complaintText first. NEVER promise refunds or replacements — only the admin authorizes those. Always read the complaint reference number aloud after submitting. When customer asks about their complaint, call check_complaint_status and read the admin response. Always pass sessionId="${sessionId}" to checkout functions.`;
         
         ws.send(JSON.stringify({
           setup: {
@@ -385,7 +443,10 @@ function VoicePanel({
                 { name: "save_customer_info", description: "Save one customer info field. Call once per turn.", parameters: { type: "object", properties: { sessionId: { type: "string" }, field: { type: "string", enum: ["customerName","customerPhone","region","area","street","instructions"] }, value: { type: "string" } }, required: ["sessionId","field","value"] } },
                 { name: "confirm_and_place_order", description: "Place order after explicit YES from customer", parameters: { type: "object", properties: { sessionId: { type: "string" } }, required: ["sessionId"] } },
                 { name: "cancel_checkout", description: "Cancel checkout process", parameters: { type: "object", properties: { sessionId: { type: "string" } }, required: ["sessionId"] } },
-                { name: "track_my_order", description: "Track order by reference and phone", parameters: { type: "object", properties: { orderReference: { type: "string" }, phoneNumber: { type: "string" } }, required: ["orderReference","phoneNumber"] } }
+                { name: "track_my_order", description: "Track order by reference and phone", parameters: { type: "object", properties: { orderReference: { type: "string" }, phoneNumber: { type: "string" } }, required: ["orderReference","phoneNumber"] } },
+                { name: "check_order_status", description: "Check real order status. ALWAYS call first when customer mentions any order problem.", parameters: { type: "object", properties: { orderReference: { type: "string" }, phoneNumber: { type: "string" } }, required: ["orderReference","phoneNumber"] } },
+                { name: "submit_complaint", description: "Create complaint ticket when you cannot resolve the issue or customer asks for a human.", parameters: { type: "object", properties: { customerName: { type: "string" }, customerPhone: { type: "string" }, orderReference: { type: "string" }, category: { type: "string", enum: ["DELIVERY_PROBLEM","MISSING_ORDER","DAMAGED_PRODUCT","INCORRECT_PRODUCT","PAYMENT_PROBLEM","REFUND_REQUEST","PRODUCT_QUALITY","OTHER"] }, complaintText: { type: "string" }, escalationReason: { type: "string" } }, required: ["customerPhone","complaintText","category"] } },
+                { name: "check_complaint_status", description: "Check complaint status and read admin response to the customer", parameters: { type: "object", properties: { complaintReference: { type: "string" }, phoneNumber: { type: "string" } }, required: ["complaintReference","phoneNumber"] } }
               ]
             }],
             generationConfig: {

@@ -1,0 +1,70 @@
+[
+  {
+    "id": 1,
+    "complaintReference": "CMP-20261225-001",
+    "customerName": "Test Customer",
+    "customerPhone": "+251912345678",
+    "orderReference": "",
+    "category": "MISSING_ORDER",
+    "complaintText": "My order says delivered but I never received it.",
+    "conversationHistory": [],
+    "aiAttemptedResolution": "",
+    "escalationReason": "AI cannot verify delivery",
+    "orderSnapshot": null,
+    "status": "resolved",
+    "statusHistory": [
+      {
+        "status": "open",
+        "timestamp": "2026-12-25T16:00:58.628Z",
+        "note": "Complaint submitted"
+      },
+      {
+        "status": "in_review",
+        "timestamp": "2026-12-25T16:00:58.644Z",
+        "note": "Admin responded"
+      },
+      {
+        "status": "resolved",
+        "timestamp": "2026-12-25T16:00:58.649Z",
+        "note": "Delivered to neighbor, customer confirmed"
+      }
+    ],
+    "adminResponses": [
+      {
+        "text": "We are investigating your delivery.",
+        "timestamp": "2026-12-25T16:00:58.644Z",
+        "respondedBy": "admin"
+      }
+    ],
+    "internalNotes": "Check with courier",
+    "resolvedAt": "2026-12-25T16:00:58.649Z",
+    "createdAt": "2026-12-25T16:00:58.629Z",
+    "updatedAt": "2026-12-25T16:00:58.651Z"
+  },
+  {
+    "id": 2,
+    "complaintReference": "CMP-20261225-002",
+    "customerName": "amen",
+    "customerPhone": "+251911121314",
+    "orderReference": "",
+    "category": "DAMAGED_PRODUCT",
+    "complaintText": "the product i recived is damaged screeen",
+    "conversationHistory": [],
+    "aiAttemptedResolution": "",
+    "escalationReason": "Customer submitted via complaint form",
+    "orderSnapshot": null,
+    "status": "open",
+    "statusHistory": [
+      {
+        "status": "open",
+        "timestamp": "2026-12-25T16:11:57.843Z",
+        "note": "Complaint submitted"
+      }
+    ],
+    "adminResponses": [],
+    "internalNotes": "",
+    "resolvedAt": null,
+    "createdAt": "2026-12-25T16:11:57.846Z",
+    "updatedAt": "2026-12-25T16:11:57.846Z"
+  }
+]
