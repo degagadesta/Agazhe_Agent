@@ -12,24 +12,25 @@ function ChatInterface({ onProductsRecommended, sessionId }) {
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [sendAnim, setSendAnim] = useState(false);
   const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+  useEffect(() => { scrollToBottom(); }, [messages]);
 
   const sendMessage = async (e) => {
     e.preventDefault();
     if (!input.trim() || isLoading) return;
 
+    setSendAnim(true);
+    setTimeout(() => setSendAnim(false), 220);
+
     const userMessage = input.trim();
     setInput('');
 
-    // Add user message
     setMessages(prev => [...prev, {
       role: 'user',
       content: userMessage,
@@ -39,17 +40,13 @@ function ChatInterface({ onProductsRecommended, sessionId }) {
     setIsLoading(true);
 
     try {
-      // Call real backend API
       const response = await api.sendMessage(userMessage, sessionId);
-
-      // Add AI response
       setMessages(prev => [...prev, {
         role: 'assistant',
         content: response.message,
         timestamp: new Date(response.timestamp)
       }]);
 
-      // Update recommended products
       if (response.products && response.products.length > 0) {
         onProductsRecommended(response.products);
       }
@@ -65,10 +62,6 @@ function ChatInterface({ onProductsRecommended, sessionId }) {
     }
   };
 
-  const handleSuggestedClick = (question) => {
-    setInput(question);
-  };
-
   const suggestedQuestions = [
     "Show me smartphones under 50,000 ETB",
     "I need a laptop for programming",
@@ -77,46 +70,55 @@ function ChatInterface({ onProductsRecommended, sessionId }) {
   ];
 
   return (
-    <div className="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100">
-      {/* Chat Header */}
-      <div className="bg-gradient-to-r from-orange-500 to-red-500 text-white p-4">
+    <div className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 animate-fadeIn">
+
+      {/* Header */}
+      <div className="header-shimmer text-white p-4">
         <div className="flex items-center space-x-3">
-          <div className="bg-white/20 p-2 rounded-lg backdrop-blur-sm">
-            <Bot className="w-5 h-5" />
+          <div className="relative">
+            <div className="bg-white/20 p-2 rounded-xl backdrop-blur-sm avatar-ring">
+              <Bot className="w-5 h-5" />
+            </div>
           </div>
           <div>
-            <h2 className="font-semibold">AI Shopping Assistant</h2>
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center space-x-1.5">
+              <h2 className="font-semibold tracking-wide">AI Shopping Assistant</h2>
+              <Sparkles className="w-3.5 h-3.5 text-yellow-200 animate-pulse" />
+            </div>
+            <div className="flex items-center space-x-1 mt-0.5">
               <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-              <p className="text-xs text-orange-50">Online • Ready to help</p>
+              <p className="text-xs text-orange-50">Online · Ready to help</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Messages */}
-      <div className="h-96 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-gray-50 to-white">
+      <div className="h-96 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-orange-50/30 to-white">
         {messages.map((message, index) => (
           <div
             key={index}
-            className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+            className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'} ${
+              message.role === 'user' ? 'animate-msg-right' : 'animate-msg-left'
+            }`}
           >
             <div className={`flex space-x-2 max-w-[85%] ${message.role === 'user' ? 'flex-row-reverse space-x-reverse' : ''}`}>
-              <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${message.role === 'user'
-                ? 'bg-gradient-to-br from-orange-500 to-red-500'
-                : 'bg-gradient-to-br from-gray-700 to-gray-900'
-                }`}>
-                {message.role === 'user' ? (
-                  <User className="w-4 h-4 text-white" />
-                ) : (
-                  <Bot className="w-4 h-4 text-white" />
-                )}
+              <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center shadow-md ${
+                message.role === 'user'
+                  ? 'bg-gradient-to-br from-orange-500 to-red-500'
+                  : 'bg-gradient-to-br from-gray-700 to-gray-900'
+              }`}>
+                {message.role === 'user'
+                  ? <User className="w-4 h-4 text-white" />
+                  : <Bot className="w-4 h-4 text-white" />
+                }
               </div>
               <div>
-                <div className={`rounded-2xl p-3.5 ${message.role === 'user'
-                  ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white'
-                  : 'bg-white text-gray-800 shadow-md border border-gray-100'
-                  }`}>
+                <div className={`rounded-2xl px-3.5 py-2.5 ${
+                  message.role === 'user'
+                    ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg shadow-orange-200'
+                    : 'bg-white text-gray-800 shadow-md border border-gray-100'
+                }`}>
                   <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
                 </div>
                 <p className="text-xs text-gray-400 mt-1 px-1">
@@ -127,17 +129,18 @@ function ChatInterface({ onProductsRecommended, sessionId }) {
           </div>
         ))}
 
+        {/* Typing indicator */}
         {isLoading && (
-          <div className="flex justify-start">
+          <div className="flex justify-start animate-msg-left">
             <div className="flex space-x-2">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center shadow-md">
                 <Bot className="w-4 h-4 text-white" />
               </div>
-              <div className="bg-white rounded-2xl p-3.5 shadow-md border border-gray-100">
-                <div className="flex space-x-1">
-                  <div className="w-2 h-2 bg-orange-500 rounded-full animate-bounce"></div>
-                  <div className="w-2 h-2 bg-orange-500 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                  <div className="w-2 h-2 bg-orange-500 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+              <div className="bg-white rounded-2xl px-4 py-3 shadow-md border border-gray-100">
+                <div className="flex space-x-1.5 items-center h-4">
+                  <div className="typing-dot w-2.5 h-2.5 bg-gradient-to-br from-orange-400 to-red-500 rounded-full"></div>
+                  <div className="typing-dot w-2.5 h-2.5 bg-gradient-to-br from-orange-400 to-red-500 rounded-full"></div>
+                  <div className="typing-dot w-2.5 h-2.5 bg-gradient-to-br from-orange-400 to-red-500 rounded-full"></div>
                 </div>
               </div>
             </div>
@@ -149,14 +152,18 @@ function ChatInterface({ onProductsRecommended, sessionId }) {
 
       {/* Suggested Questions */}
       {messages.length === 1 && (
-        <div className="p-4 bg-gray-50 border-t">
-          <p className="text-sm text-gray-600 mb-3 font-medium">💡 Try asking:</p>
+        <div className="p-4 bg-white border-t border-gray-100 animate-slideUp">
+          <p className="text-sm text-gray-500 mb-3 font-medium flex items-center space-x-1.5">
+            <Sparkles className="w-4 h-4 text-orange-400" />
+            <span>Try asking:</span>
+          </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {suggestedQuestions.map((question, index) => (
               <button
                 key={index}
                 onClick={() => setInput(question)}
-                className="text-left text-sm p-3 bg-white hover:bg-orange-50 rounded-lg border border-gray-200 hover:border-orange-300 transition shadow-sm"
+                style={{ animationDelay: `${index * 60}ms` }}
+                className="chip-hover text-left text-sm p-3 bg-orange-50 hover:bg-orange-100 text-orange-800 rounded-xl border border-orange-200 hover:border-orange-400 transition-all duration-200 hover:scale-[1.02] shadow-sm animate-fadeIn"
               >
                 {question}
               </button>
@@ -165,21 +172,21 @@ function ChatInterface({ onProductsRecommended, sessionId }) {
         </div>
       )}
 
-      {/* Input Form */}
-      <form onSubmit={sendMessage} className="p-4 bg-white border-t">
+      {/* Input */}
+      <form onSubmit={sendMessage} className="p-4 bg-white border-t border-gray-100">
         <div className="flex space-x-2">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask me anything about products..."
-            className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+            className="flex-1 px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all duration-200 bg-gray-50 focus:bg-white placeholder-gray-400"
             disabled={isLoading}
           />
           <button
             type="submit"
             disabled={isLoading || !input.trim()}
-            className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 disabled:from-gray-300 disabled:to-gray-300 text-white px-6 py-3 rounded-lg transition flex items-center space-x-2 shadow-md hover:shadow-lg"
+            className={`bg-gradient-to-br from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 disabled:from-gray-300 disabled:to-gray-300 text-white px-5 py-3 rounded-xl transition-all duration-200 flex items-center space-x-2 shadow-md hover:shadow-orange-300 hover:scale-105 disabled:scale-100 ${sendAnim ? 'animate-send-pop' : ''}`}
           >
             {isLoading ? (
               <Loader2 className="w-5 h-5 animate-spin" />

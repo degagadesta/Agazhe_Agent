@@ -2,14 +2,12 @@ import { useState } from 'react';
 import ProductGrid from './components/ProductGrid';
 import Cart from './components/Cart';
 import Header from './components/Header';
-import WelcomeBanner from './components/WelcomeBanner';
 import FloatingAssistant from './components/FloatingAssistant';
 import { mockProducts } from './data/mockData';
 
 function App() {
   const [cart, setCart] = useState({ items: [], total: 0, subtotal: 0, tax: 0 });
   const [showCart, setShowCart] = useState(false);
-  const [showWelcome, setShowWelcome] = useState(true);
   const [view, setView] = useState('home'); // 'home', 'products', 'productDetail'
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -160,8 +158,6 @@ function App() {
           <div className="lg:col-span-2">
             {view === 'home' && (
               <>
-                {showWelcome && <WelcomeBanner onDismiss={() => setShowWelcome(false)} />}
-
                 {/* Featured Products */}
                 <div>
                   <h2 className="text-2xl font-bold mb-4 text-gray-800">Featured Products</h2>
