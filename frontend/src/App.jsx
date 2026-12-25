@@ -213,10 +213,10 @@ function App() {
                   </div>
 
                   {filterLabel && (
-                    <div className="mb-3 p-3 bg-purple-50 border border-purple-200 rounded-lg flex items-center justify-between">
+                    <div className="mb-3 p-3 bg-jiji-green-light border border-jiji-green rounded-lg flex items-center justify-between">
                       <div className="flex items-center space-x-2">
-                        <span className="text-purple-600">🎤</span>
-                        <span className="text-sm text-purple-800 font-medium">
+                        <span className="text-jiji-green">🎤</span>
+                        <span className="text-sm text-gray-800 font-medium">
                           Voice search applied: "{filterLabel}"
                         </span>
                       </div>
@@ -225,7 +225,7 @@ function App() {
                           setFilterLabel('');
                           setFilteredProductsList(mockProducts);
                         }}
-                        className="text-xs text-purple-600 hover:text-purple-800 font-medium"
+                        className="text-xs text-jiji-green hover:text-jiji-green-dark font-medium"
                       >
                         Clear filter
                       </button>
@@ -237,9 +237,9 @@ function App() {
                       <button
                         key={category}
                         onClick={() => setSelectedCategory(category)}
-                        className={`px-4 py-2 rounded-full text-sm font-medium transition ${selectedCategory === category
-                          ? 'bg-orange-500 text-white'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        className={`px-4 py-2 rounded-lg text-sm font-medium transition ${selectedCategory === category
+                          ? 'bg-jiji-green text-white'
+                          : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
                           }`}
                       >
                         {category}
@@ -263,7 +263,7 @@ function App() {
                         setSearchQuery('');
                         setSelectedCategory('All');
                       }}
-                      className="mt-4 text-orange-500 hover:text-orange-600 font-medium"
+                      className="mt-4 text-jiji-green hover:text-jiji-green-dark font-medium"
                     >
                       Clear filters
                     </button>
@@ -296,7 +296,7 @@ function App() {
 
                   {/* Product Details */}
                   <div>
-                    <span className="text-sm text-orange-500 font-medium uppercase">
+                    <span className="text-sm text-jiji-green font-medium uppercase">
                       {selectedProduct.category}
                     </span>
                     <h1 className="text-3xl font-bold text-gray-800 mt-2 mb-4">
@@ -304,7 +304,7 @@ function App() {
                     </h1>
 
                     <div className="flex items-baseline mb-4">
-                      <span className="text-4xl font-bold text-orange-500">
+                      <span className="text-4xl font-bold text-gray-900">
                         {selectedProduct.price.toLocaleString()} ETB
                       </span>
                     </div>
@@ -343,7 +343,7 @@ function App() {
                     <button
                       onClick={() => handleAddToCart(selectedProduct.id)}
                       disabled={selectedProduct.stock === 0}
-                      className="w-full bg-orange-500 hover:bg-orange-600 disabled:bg-gray-300 text-white font-semibold py-4 rounded-lg transition"
+                      className="w-full bg-jiji-orange hover:bg-jiji-orange-hover disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold py-4 rounded-lg transition"
                     >
                       {selectedProduct.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
                     </button>

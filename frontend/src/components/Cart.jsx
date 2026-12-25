@@ -3,10 +3,10 @@ import { Trash2, ShoppingBag, Plus, Minus } from 'lucide-react';
 function Cart({ cart, onRemoveItem, onUpdateQuantity }) {
   if (!cart || cart.items.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow-lg p-6 sticky top-24">
+      <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-6 sticky top-24">
         <div className="flex items-center space-x-2 mb-4">
-          <ShoppingBag className="w-6 h-6 text-gray-600" />
-          <h2 className="text-xl font-bold text-gray-800">Shopping Cart</h2>
+          <ShoppingBag className="w-5 h-5 text-gray-600" />
+          <h2 className="text-lg font-semibold text-gray-800">Shopping Cart</h2>
         </div>
         <div className="text-center py-8">
           <ShoppingBag className="w-16 h-16 text-gray-300 mx-auto mb-4" />
@@ -18,32 +18,32 @@ function Cart({ cart, onRemoveItem, onUpdateQuantity }) {
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6 sticky top-24">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-6 sticky top-24">
       <div className="flex items-center space-x-2 mb-4">
-        <ShoppingBag className="w-6 h-6 text-orange-500" />
-        <h2 className="text-xl font-bold text-gray-800">Shopping Cart</h2>
-        <span className="bg-orange-500 text-white text-xs font-semibold px-2 py-1 rounded-full">
+        <ShoppingBag className="w-5 h-5 text-jiji-green" />
+        <h2 className="text-lg font-semibold text-gray-800">Shopping Cart</h2>
+        <span className="bg-jiji-green text-white text-xs font-semibold px-2 py-1 rounded-full">
           {cart.items.reduce((sum, item) => sum + item.quantity, 0)}
         </span>
       </div>
 
       {/* Cart Items */}
-      <div className="space-y-4 mb-4 max-h-96 overflow-y-auto">
+      <div className="space-y-3 mb-4 max-h-96 overflow-y-auto">
         {cart.items.map((item) => (
-          <div key={item.productId} className="flex space-x-3 pb-4 border-b border-gray-100">
+          <div key={item.productId} className="flex space-x-3 pb-3 border-b border-gray-100 last:border-b-0">
             <img
               src={item.image}
               alt={item.name}
-              className="w-20 h-20 object-cover rounded-lg"
+              className="w-16 h-16 object-cover rounded"
               onError={(e) => {
-                e.target.src = 'https://via.placeholder.com/80?text=Product';
+                e.target.src = 'https://via.placeholder.com/64?text=Product';
               }}
             />
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-sm text-gray-800 line-clamp-2 mb-1">
                 {item.name}
               </h3>
-              <p className="text-orange-500 font-bold text-sm mb-2">
+              <p className="text-gray-900 font-bold text-sm mb-2">
                 {item.price.toLocaleString()} ETB
               </p>
               
@@ -90,13 +90,13 @@ function Cart({ cart, onRemoveItem, onUpdateQuantity }) {
           <span className="font-semibold">{cart.tax.toFixed(2).toLocaleString()} ETB</span>
         </div>
         <div className="flex justify-between items-center pt-2 border-t">
-          <span className="text-lg font-semibold text-gray-800">Total:</span>
-          <span className="text-2xl font-bold text-orange-500">
+          <span className="text-base font-semibold text-gray-800">Total:</span>
+          <span className="text-xl font-bold text-gray-900">
             {cart.total.toFixed(2).toLocaleString()} ETB
           </span>
         </div>
 
-        <button className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-lg transition mt-4 shadow-lg hover:shadow-xl">
+        <button className="w-full bg-jiji-orange hover:bg-jiji-orange-hover text-white font-semibold py-3 rounded-lg transition mt-4">
           Proceed to Checkout
         </button>
         

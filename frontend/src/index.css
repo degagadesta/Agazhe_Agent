@@ -34,12 +34,12 @@ code {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #f97316, #ef4444);
+  background: #00A651;
   border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #ea580c, #dc2626);
+  background: #008641;
 }
 
 /* Thin scrollbar for inline cards */
@@ -112,8 +112,8 @@ button:active {
 
 /* Text selection */
 ::selection {
-  background-color: #fed7aa;
-  color: #9a3412;
+  background-color: #E8F5E9;
+  color: #008641;
 }
 
 /* Focus styles */

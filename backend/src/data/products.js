@@ -1,834 +1,1329 @@
-// Sample product database for demo
+// Real product database from Jiji platform
 export const products = [
-  // ========== SMARTPHONES ==========
+  // ========== SMARTPHONES - APPLE IPHONES ==========
   {
     id: 1,
-    name: "Samsung Galaxy S24 Ultra",
+    name: "Apple iPhone 18 Pro Max",
     category: "Electronics",
-    subcategory: "Smartphones",
-    price: 85000,
+    subcategory: "Mobile Phones",
+    price: 290000,
     currency: "ETB",
-    stock: 15,
-    description: "Latest flagship smartphone with 200MP camera, S Pen, and powerful Snapdragon 8 Gen 3 processor",
+    stock: 1,
+    seller: "Yabisra Teshome",
+    location: "Bole",
+    description: "Latest flagship iPhone with cutting-edge technology",
     specs: {
       storage: "256GB",
-      ram: "12GB",
-      display: "6.8 inch AMOLED",
-      battery: "5000mAh"
+      color: "Red"
     },
-    image: "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=400"
+    image: "/src/assets/New Apple iPhone 18 Pro Max 256 GB Red - Yabisra Teshome ▷ Price_ ETB 290,000 on Jiji.com.et [Bole].webp"
   },
   {
     id: 2,
-    name: "iPhone 15 Pro Max",
+    name: "Apple iPhone 17 Pro Max",
     category: "Electronics",
-    subcategory: "Smartphones",
-    price: 95000,
+    subcategory: "Mobile Phones",
+    price: 255000,
     currency: "ETB",
-    stock: 8,
-    description: "Premium iPhone with titanium design, A17 Pro chip, and advanced camera system",
+    stock: 1,
+    seller: "Grim",
+    location: "Bole",
+    description: "Premium iPhone with titanium design and advanced camera system",
     specs: {
-      storage: "256GB",
-      ram: "8GB",
-      display: "6.7 inch Super Retina XDR",
-      battery: "4441mAh"
+      storage: "512GB",
+      color: "Silver"
     },
-    image: "https://images.unsplash.com/photo-1696446702183-cbd0674e3ae1?w=400"
+    image: "/src/assets/Apple iPhone 17 Pro Max 512 GB Silver - Grim ▷ Price_ ETB 255,000 on Jiji.com.et [Bole].webp"
   },
-  {
-    id: 13,
-    name: "iPhone 14",
-    category: "Electronics",
-    subcategory: "Smartphones",
-    price: 68000,
-    currency: "ETB",
-    stock: 12,
-    description: "Previous generation iPhone with great performance and camera quality",
-    specs: {
-      storage: "128GB",
-      ram: "6GB",
-      display: "6.1 inch Super Retina XDR",
-      battery: "3279mAh"
-    },
-    image: "https://images.unsplash.com/photo-1678652197950-d4a9e8e76420?w=400"
-  },
-  {
-    id: 14,
-    name: "Samsung Galaxy A54",
-    category: "Electronics",
-    subcategory: "Smartphones",
-    price: 32000,
-    currency: "ETB",
-    stock: 25,
-    description: "Mid-range Samsung with excellent camera and long battery life",
-    specs: {
-      storage: "128GB",
-      ram: "8GB",
-      display: "6.4 inch AMOLED",
-      battery: "5000mAh"
-    },
-    image: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400"
-  },
-  {
-    id: 15,
-    name: "Google Pixel 8 Pro",
-    category: "Electronics",
-    subcategory: "Smartphones",
-    price: 78000,
-    currency: "ETB",
-    stock: 10,
-    description: "Google's flagship with AI-powered photography and pure Android experience",
-    specs: {
-      storage: "256GB",
-      ram: "12GB",
-      display: "6.7 inch LTPO OLED",
-      battery: "5050mAh"
-    },
-    image: "https://images.unsplash.com/photo-1598618443855-232ee0f819f1?w=400"
-  },
-  {
-    id: 16,
-    name: "Xiaomi 14 Pro",
-    category: "Electronics",
-    subcategory: "Smartphones",
-    price: 55000,
-    currency: "ETB",
-    stock: 18,
-    description: "Flagship Xiaomi with Leica cameras and fast charging",
-    specs: {
-      storage: "256GB",
-      ram: "12GB",
-      display: "6.73 inch AMOLED",
-      battery: "4880mAh"
-    },
-    image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400"
-  },
-  {
-    id: 17,
-    name: "OnePlus 12",
-    category: "Electronics",
-    subcategory: "Smartphones",
-    price: 62000,
-    currency: "ETB",
-    stock: 14,
-    description: "Fast flagship with 100W charging and smooth OxygenOS",
-    specs: {
-      storage: "256GB",
-      ram: "16GB",
-      display: "6.82 inch AMOLED 120Hz",
-      battery: "5400mAh"
-    },
-    image: "https://images.unsplash.com/photo-1565849904461-04392e51bfe0?w=400"
-  },
-
-  // ========== LAPTOPS ==========
   {
     id: 3,
-    name: "MacBook Pro M3 14-inch",
+    name: "Apple iPhone 17 Pro Max",
     category: "Electronics",
-    subcategory: "Laptops",
-    price: 150000,
+    subcategory: "Mobile Phones",
+    price: 190000,
     currency: "ETB",
-    stock: 5,
-    description: "Powerful laptop with M3 chip, stunning Liquid Retina XDR display",
+    stock: 2,
+    seller: "AB Mobile & Tech",
+    location: "Bole",
+    description: "Premium iPhone with advanced features",
     specs: {
-      processor: "Apple M3",
-      ram: "16GB",
-      storage: "512GB SSD",
-      display: "14 inch"
+      storage: "256GB",
+      color: "Orange"
     },
-    image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400"
-  },
-  {
-    id: 18,
-    name: "MacBook Air M2",
-    category: "Electronics",
-    subcategory: "Laptops",
-    price: 95000,
-    currency: "ETB",
-    stock: 10,
-    description: "Ultra-thin and light laptop perfect for everyday tasks and portability",
-    specs: {
-      processor: "Apple M2",
-      ram: "8GB",
-      storage: "256GB SSD",
-      display: "13.6 inch"
-    },
-    image: "https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?w=400"
+    image: "/src/assets/Apple iPhone 17 Pro Max 256 GB Orange - AB Mobile & Tech ▷ Price_ ETB 190,000 on Jiji.com.et [Bole].webp"
   },
   {
     id: 4,
-    name: "Dell XPS 15",
+    name: "Apple iPhone 16 Pro Max",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 170000,
+    currency: "ETB",
+    stock: 3,
+    seller: "Betelehem Gebresilassie",
+    location: "Bole",
+    description: "Flagship iPhone with stunning design and performance",
+    specs: {
+      storage: "256GB",
+      color: "Gold"
+    },
+    image: "/src/assets/Apple iPhone 16 Pro Max 256 GB Gold - Betelehem Gebresilassie ▷ Price_ ETB 170,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 5,
+    name: "Apple iPhone 16 Plus",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 145000,
+    currency: "ETB",
+    stock: 2,
+    seller: "Betelehem Gebresilassie",
+    location: "Bole",
+    description: "Large screen iPhone with excellent battery life",
+    specs: {
+      storage: "256GB",
+      color: "White"
+    },
+    image: "/src/assets/Apple iPhone 16 Plus 256 GB White - Betelehem Gebresilassie ▷ Price_ ETB 145,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 6,
+    name: "Apple iPhone 16",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 109999,
+    currency: "ETB",
+    stock: 5,
+    seller: "Sofi Hamer",
+    location: "Bole",
+    description: "Latest iPhone with modern design and features",
+    specs: {
+      storage: "128GB",
+      color: "Pink"
+    },
+    image: "/src/assets/New Apple iPhone 16 128 GB Pink - Sofi Hamer ▷ Price_ ETB 109,999 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 7,
+    name: "Apple iPhone 14 Pro",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 92000,
+    currency: "ETB",
+    stock: 3,
+    seller: "Kidus Tesfaye",
+    location: "Bole",
+    description: "Pro iPhone with advanced camera and display",
+    specs: {
+      storage: "128GB",
+      color: "Black"
+    },
+    image: "/src/assets/New Apple iPhone 14 Pro 128 GB Black - Kidus Tesfaye ▷ Price_ ETB 92,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 8,
+    name: "Apple iPhone 15",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 88000,
+    currency: "ETB",
+    stock: 4,
+    seller: "Leul Mesfin",
+    location: "Bole",
+    description: "Modern iPhone with great performance",
+    specs: {
+      storage: "128GB",
+      color: "Pink"
+    },
+    image: "/src/assets/Apple iPhone 15 128 GB Pink - Leul Mesfin ▷ Price_ ETB 88,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 9,
+    name: "Apple iPhone 13",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 57999,
+    currency: "ETB",
+    stock: 6,
+    seller: "Sofi Hamer",
+    location: "Bole",
+    description: "Reliable iPhone with excellent camera",
+    specs: {
+      storage: "128GB",
+      color: "White"
+    },
+    image: "/src/assets/Apple iPhone 13 128 GB White - Sofi Hamer ▷ Price_ ETB 57,999 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 10,
+    name: "Apple iPhone 11",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 35999,
+    currency: "ETB",
+    stock: 8,
+    seller: "Nhatty Tem",
+    location: "Bole",
+    description: "Affordable iPhone with solid performance",
+    specs: {
+      storage: "64GB",
+      color: "Black"
+    },
+    image: "/src/assets/Apple iPhone 11 64 GB Black - Nhatty Tem ▷ Price_ ETB 35,999 on Jiji.com.et [Bole].webp"
+  },
+
+  // ========== SMARTPHONES - SAMSUNG ==========
+  {
+    id: 11,
+    name: "Samsung Galaxy S26",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 125000,
+    currency: "ETB",
+    stock: 2,
+    location: "Bole",
+    description: "Next-gen Samsung flagship with advanced features",
+    specs: {
+      storage: "256GB",
+      color: "Blue"
+    },
+    image: "/src/assets/New Samsung Galaxy s26 256 GB Blue - ▷ Price_ ETB 125,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 12,
+    name: "Samsung Galaxy A57",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 80000,
+    currency: "ETB",
+    stock: 4,
+    seller: "Eliyas Abdulaziz",
+    location: "Bole",
+    description: "Mid-range Samsung with excellent value",
+    specs: {
+      storage: "256GB",
+      color: "Blue"
+    },
+    image: "/src/assets/Samsung Galaxy A57 256 GB Blue - Eliyas Abdulaziz ▷ Price_ ETB 80,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 13,
+    name: "Samsung Galaxy A57",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 77000,
+    currency: "ETB",
+    stock: 3,
+    seller: "Azmeraw Assefa",
+    location: "Bole",
+    description: "Stylish Samsung phone with great camera",
+    specs: {
+      storage: "256GB",
+      color: "Blue"
+    },
+    image: "/src/assets/New Samsung Galaxy A57 256 GB Blue - Azmeraw Assefa ▷ Price_ ETB 77,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 14,
+    name: "Samsung Galaxy A56",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 70000,
+    currency: "ETB",
+    stock: 5,
+    seller: "Azmeraw Assefa",
+    location: "Bole",
+    description: "Modern Samsung with long battery life",
+    specs: {
+      storage: "256GB",
+      color: "White"
+    },
+    image: "/src/assets/New Samsung Galaxy A56 256 GB White - Azmeraw Assefa ▷ Price_ ETB 70,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 15,
+    name: "Samsung Galaxy S24",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 69000,
+    currency: "ETB",
+    stock: 6,
+    seller: "Abdurhman",
+    location: "Bole",
+    description: "Flagship Samsung with AI features",
+    specs: {
+      storage: "128GB"
+    },
+    image: "/src/assets/Samsung Galaxy S24 128 GB - Abdurhman ▷ Price_ ETB 69,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 16,
+    name: "Samsung Galaxy Z Flip 5",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 55000,
+    currency: "ETB",
+    stock: 2,
+    seller: "AB Mobile & Tech",
+    location: "Bole",
+    description: "Foldable Samsung phone with unique design",
+    specs: {
+      storage: "512GB",
+      color: "Gold"
+    },
+    image: "/src/assets/Samsung Galaxy Z Flip 5 512 GB Gold - AB Mobile & Tech ▷ Price_ ETB 55,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 17,
+    name: "Samsung Galaxy S22 Ultra 5G",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 54000,
+    currency: "ETB",
+    stock: 4,
+    seller: "Xo Mobile",
+    location: "Yeka",
+    description: "Premium Samsung with S Pen",
+    specs: {
+      storage: "512GB",
+      color: "Black"
+    },
+    image: "/src/assets/Samsung Galaxy S22 Ultra 5G 512 GB Black - Xo Mobile ▷ Price_ ETB 54,000 on Jiji.com.et [Yeka].webp"
+  },
+  {
+    id: 18,
+    name: "Samsung Galaxy S21 Ultra 5G",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 42000,
+    currency: "ETB",
+    stock: 5,
+    seller: "Xo Mobile",
+    location: "Yeka",
+    description: "Powerful Samsung flagship",
+    specs: {
+      storage: "128GB",
+      color: "Black"
+    },
+    image: "/src/assets/Samsung Galaxy S21 Ultra 5G 128 GB Black - Xo Mobile ▷ Price_ ETB 42,000 on Jiji.com.et [Yeka].webp"
+  },
+  {
+    id: 19,
+    name: "Samsung Galaxy S20 FE 5G",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 21999,
+    currency: "ETB",
+    stock: 10,
+    seller: "Deira Electronics",
+    location: "Yeka",
+    description: "Affordable 5G Samsung phone",
+    specs: {
+      storage: "128GB",
+      color: "Blue"
+    },
+    image: "/src/assets/New Samsung Galaxy S20 FE 5G 128 GB Blue - Deira Electronics ▷ Price_ ETB 21,999 on Jiji.com.et [Yeka].webp"
+  },
+
+  // ========== SMARTPHONES - GOOGLE PIXEL ==========
+  {
+    id: 20,
+    name: "Google Pixel 11 Pro",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 199999,
+    currency: "ETB",
+    stock: 1,
+    seller: "Banana mobile and computer,ps",
+    location: "Bole",
+    description: "Latest Google flagship with advanced AI",
+    specs: {
+      storage: "256GB",
+      color: "Silver"
+    },
+    image: "/src/assets/New Google Pixel 11 Pro 256 GB Silver - Banana mobile and computer,ps ▷ Price_ ETB 199,999 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 21,
+    name: "Google Pixel 8a",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 47000,
+    currency: "ETB",
+    stock: 6,
+    seller: "Family Computers",
+    location: "Kirkos",
+    description: "Mid-range Pixel with excellent camera",
+    specs: {
+      storage: "128GB",
+      color: "Blue"
+    },
+    image: "/src/assets/New Google Pixel 8a 128 GB Blue - Family Computers ▷ Price_ ETB 47,000 on Jiji.com.et [Kirkos].webp"
+  },
+  {
+    id: 22,
+    name: "Google Pixel 7a",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 41000,
+    currency: "ETB",
+    stock: 8,
+    seller: "Family Computers",
+    location: "Kirkos",
+    description: "Affordable Pixel with pure Android",
+    specs: {
+      storage: "128GB",
+      color: "White"
+    },
+    image: "/src/assets/New Google Pixel 7a 128 GB White - Family Computers ▷ Price_ ETB 41,000 on Jiji.com.et [Kirkos].webp"
+  },
+  {
+    id: 23,
+    name: "Google Pixel 7a",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 41000,
+    currency: "ETB",
+    stock: 7,
+    seller: "Family Computers",
+    location: "Kirkos",
+    description: "Affordable Pixel with pure Android",
+    specs: {
+      storage: "128GB",
+      color: "Silver"
+    },
+    image: "/src/assets/New Google Pixel 7a 128 GB Silver - Family Computers ▷ Price_ ETB 41,000 on Jiji.com.et [Kirkos].webp"
+  },
+
+  // ========== SMARTPHONES - HONOR ==========
+  {
+    id: 24,
+    name: "Honor Power 2",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 95000,
+    currency: "ETB",
+    stock: 3,
+    location: "Addis Ketema",
+    description: "High-performance Honor flagship",
+    specs: {
+      storage: "512GB",
+      color: "Black"
+    },
+    image: "/src/assets/New Honor Power 2 512 GB Black - ▷ Price_ ETB 95,000 on Jiji.com.et [Addis Ketema].webp"
+  },
+  {
+    id: 25,
+    name: "Honor Power 2",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 89000,
+    currency: "ETB",
+    stock: 4,
+    seller: "Eliyas Abdulaziz",
+    location: "Bole",
+    description: "Powerful Honor phone with long battery",
+    specs: {
+      storage: "256GB",
+      color: "Orange"
+    },
+    image: "/src/assets/New Honor Power 2 256 GB Orange - Eliyas Abdulaziz ▷ Price_ ETB 89,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 26,
+    name: "Honor Magic6 Pro",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 85000,
+    currency: "ETB",
+    stock: 2,
+    location: "Yeka",
+    description: "Premium Honor with advanced features",
+    specs: {
+      storage: "512GB"
+    },
+    image: "/src/assets/New Honor Magic6 Pro 512 GB - ▷ Price_ ETB 85,000 on Jiji.com.et [Yeka].webp"
+  },
+  {
+    id: 27,
+    name: "Honor Magic6 Pro",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 81000,
+    currency: "ETB",
+    stock: 3,
+    seller: "Xo Mobile",
+    location: "Yeka",
+    description: "Flagship Honor with excellent camera",
+    specs: {
+      storage: "512GB"
+    },
+    image: "/src/assets/Honor Magic6 Pro 512 GB - Xo Mobile ▷ Price_ ETB 81,000 on Jiji.com.et [Yeka].webp"
+  },
+  {
+    id: 28,
+    name: "Honor X9d",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 63000,
+    currency: "ETB",
+    stock: 5,
+    seller: "Robel Eton",
+    location: "Bole",
+    description: "Mid-range Honor with great value",
+    specs: {
+      storage: "256GB",
+      color: "Gold"
+    },
+    image: "/src/assets/New Honor X9d 256 GB Gold - Robel Eton ▷ Price_ ETB 63,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 29,
+    name: "Honor 400 Lite",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 62000,
+    currency: "ETB",
+    stock: 6,
+    seller: "Seiya Electronicse",
+    location: "Bole",
+    description: "Affordable Honor with solid specs",
+    specs: {
+      storage: "256GB",
+      color: "White"
+    },
+    image: "/src/assets/New Honor 400 Lite 256 GB White - Seiya Electronicse ▷ Price_ ETB 62,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 30,
+    name: "Honor X50",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 40000,
+    currency: "ETB",
+    stock: 8,
+    seller: "Night computer",
+    location: "Addis Ketema",
+    description: "Budget-friendly Honor phone",
+    specs: {
+      storage: "256GB",
+      color: "Silver"
+    },
+    image: "/src/assets/Honor X50 256 GB Silver - Night computer ▷ Price_ ETB 40,000 on Jiji.com.et [Addis Ketema].webp"
+  },
+
+  // ========== OTHER MOBILE PHONES ==========
+  {
+    id: 31,
+    name: "Mobile Phone",
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    price: 43000,
+    currency: "ETB",
+    stock: 5,
+    location: "Bole",
+    description: "Quality smartphone with modern features",
+    specs: {
+      storage: "256GB",
+      color: "White"
+    },
+    image: "/src/assets/New Mobile Phone 256 GB White - ▷ Price_ ETB 43,000 on Jiji.com.et [Bole].webp"
+  },
+
+  // ========== LAPTOPS - APPLE MACBOOK ==========
+  {
+    id: 32,
+    name: "Apple MacBook Pro 2026 M5 Pro",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 889500,
+    currency: "ETB",
+    stock: 1,
+    location: "Bole",
+    description: "Ultimate MacBook Pro with M5 Pro chip and massive specs",
+    specs: {
+      processor: "Apple M5 Pro",
+      ram: "48GB",
+      storage: "1TB SSD"
+    },
+    image: "/src/assets/New Laptop Apple MacBook Pro 2026 M5 Pro 48GB Apple M5 Pro SSD 1T - ▷ Price_ ETB 889,500 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 33,
+    name: "Apple MacBook Air 2026 M5",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 280000,
+    currency: "ETB",
+    stock: 2,
+    seller: "Abye Yimer",
+    location: "Bole",
+    description: "Latest MacBook Air with M5 chip",
+    specs: {
+      processor: "Apple M5",
+      ram: "16GB",
+      storage: "512GB SSD"
+    },
+    image: "/src/assets/New Laptop Apple MacBook Air 2026 M5 16GB Apple M5 SSD 512GB - Abye Yimer ▷ Price_ ETB 280,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 34,
+    name: "Apple MacBook Neo 2026",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 185000,
+    currency: "ETB",
+    stock: 3,
+    seller: "Melese Birhanu",
+    location: "Bole",
+    description: "New MacBook Neo model with great performance",
+    specs: {
+      ram: "8GB",
+      storage: "512GB SSD"
+    },
+    image: "/src/assets/New Laptop Apple MacBook Neo 2026 8GB SSD 512GB - Melese Birhanu ▷ Price_ ETB 185,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 35,
+    name: "Apple MacBook Neo 2026",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 160000,
+    currency: "ETB",
+    stock: 4,
+    seller: "Alemu Abera",
+    location: "Bole",
+    description: "Affordable MacBook Neo for everyday tasks",
+    specs: {
+      ram: "8GB",
+      storage: "256GB SSD"
+    },
+    image: "/src/assets/New Laptop Apple MacBook Neo 2026 8GB SSD 256GB - Alemu Abera ▷ Price_ ETB 160,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 36,
+    name: "Apple MacBook Pro 2020",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 84000,
+    currency: "ETB",
+    stock: 5,
+    seller: "Abreham Marie",
+    location: "Bole",
+    description: "Reliable MacBook Pro with Intel processor",
+    specs: {
+      processor: "Intel Core i7",
+      ram: "8GB",
+      storage: "256GB SSD"
+    },
+    image: "/src/assets/New Laptop Apple MacBook Pro 2020 8GB Intel Core i7 SSD 256GB - Abreham Marie ▷ Price_ ETB 84,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 37,
+    name: "Apple MacBook Pro 2017",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 80000,
+    currency: "ETB",
+    stock: 6,
+    location: "Bole",
+    description: "Classic MacBook Pro still going strong",
+    specs: {
+      processor: "Intel Core i7",
+      ram: "16GB",
+      storage: "256GB SSD"
+    },
+    image: "/src/assets/New Laptop Apple MacBook Pro 2017 16GB Intel Core i7 SSD 256GB - ▷ Price_ ETB 80,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 38,
+    name: "Apple MacBook Air 2019",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 67000,
+    currency: "ETB",
+    stock: 7,
+    seller: "Abreham Marie",
+    location: "Bole",
+    description: "Lightweight MacBook Air perfect for portability",
+    specs: {
+      processor: "Intel Core i7",
+      ram: "8GB",
+      storage: "128GB SSD"
+    },
+    image: "/src/assets/New Laptop Apple MacBook Air 2019 8GB Intel Core i7 SSD 128GB - Abreham Marie ▷ Price_ ETB 67,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 39,
+    name: "Apple MacBook Air 2017",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 40000,
+    currency: "ETB",
+    stock: 10,
+    location: "Bole",
+    description: "Budget MacBook Air for students",
+    specs: {
+      processor: "Intel Core i5",
+      ram: "8GB",
+      storage: "128GB SSD"
+    },
+    image: "/src/assets/Laptop Apple MacBook Air 2017 8GB Intel Core i5 SSD 128GB - ▷ Price_ ETB 40,000 on Jiji.com.et [Bole].webp"
+  },
+
+  // ========== LAPTOPS - LENOVO ==========
+  {
+    id: 40,
+    name: "Lenovo ThinkPad X1 Carbon",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 370000,
+    currency: "ETB",
+    stock: 1,
+    seller: "Asli Computer",
+    location: "Bole",
+    description: "Premium business laptop with cutting-edge specs",
+    specs: {
+      processor: "Intel Core Ultra 7",
+      ram: "32GB",
+      storage: "1TB SSD"
+    },
+    image: "/src/assets/New Laptop Lenovo ThinkPad X1 Carbon 32GB Intel Core Ultra 7 SSD 1T - Asli Computer ▷ Price_ ETB 370,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 41,
+    name: "Lenovo Yoga 7i",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 99000,
+    currency: "ETB",
+    stock: 4,
+    seller: "TF COMPUTER",
+    location: "Bole",
+    description: "Convertible laptop with touchscreen",
+    specs: {
+      processor: "AMD Ryzen 7",
+      ram: "32GB",
+      storage: "1TB SSD"
+    },
+    image: "/src/assets/New Laptop Lenovo Yoga 7i 32GB AMD Ryzen 7 SSD 1T - TF COMPUTER ▷ Price_ ETB 99,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 42,
+    name: "Lenovo ThinkPad T14",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 71500,
+    currency: "ETB",
+    stock: 6,
+    seller: "Abreham Marie",
+    location: "Bole",
+    description: "Reliable business laptop with AMD processor",
+    specs: {
+      processor: "AMD Ryzen 7",
+      ram: "16GB",
+      storage: "512GB SSD"
+    },
+    image: "/src/assets/New Laptop Lenovo ThinkPad T14 16GB AMD Ryzen 7 SSD 512GB - Abreham Marie ▷ Price_ ETB 71,500 on Jiji.com.et [Bole].webp"
+  },
+
+  // ========== LAPTOPS - HP ==========
+  {
+    id: 43,
+    name: "HP Envy X360",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 133000,
+    currency: "ETB",
+    stock: 3,
+    seller: "TF COMPUTER",
+    location: "Bole",
+    description: "Premium convertible laptop with latest Intel processor",
+    specs: {
+      processor: "Intel Core Ultra 7",
+      ram: "16GB",
+      storage: "1TB SSD"
+    },
+    image: "/src/assets/New Laptop HP Envy X360 16GB Intel Core Ultra 7 SSD 1T - TF COMPUTER ▷ Price_ ETB 133,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 44,
+    name: "HP Omen 15",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 122000,
+    currency: "ETB",
+    stock: 2,
+    seller: "Endalk Eyayu",
+    location: "Bole",
+    description: "Gaming laptop with powerful specs",
+    specs: {
+      processor: "Intel Core i7",
+      ram: "16GB",
+      storage: "128GB HDD+SSD"
+    },
+    image: "/src/assets/New Laptop HP Omen 15 16GB Intel Core i7 HDD+SSD 128GB - Endalk Eyayu ▷ Price_ ETB 122,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 45,
+    name: "HP Pavilion 15",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 119500,
+    currency: "ETB",
+    stock: 4,
+    location: "Bole",
+    description: "All-around laptop for work and entertainment",
+    specs: {
+      processor: "Intel Core i5",
+      ram: "16GB",
+      storage: "512GB SSD"
+    },
+    image: "/src/assets/New Laptop HP Pavilion 15 16GB Intel Core i5 SSD 512GB - ▷ Price_ ETB 119,500 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 46,
+    name: "HP EliteBook 1040 G8",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 93000,
+    currency: "ETB",
+    stock: 5,
+    seller: "Gech Computer",
+    location: "Bole",
+    description: "Business laptop with premium build",
+    specs: {
+      processor: "Intel Core i5",
+      ram: "16GB",
+      storage: "512GB SSD"
+    },
+    image: "/src/assets/New Laptop HP EliteBook 1040 G8 16GB Intel Core i5 SSD 512GB - Gech Computer ▷ Price_ ETB 93,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 47,
+    name: "HP EliteBook 845 G8",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 92000,
+    currency: "ETB",
+    stock: 6,
+    location: "Bole",
+    description: "AMD-powered business laptop",
+    specs: {
+      processor: "AMD Ryzen 7",
+      ram: "16GB",
+      storage: "512GB SSD"
+    },
+    image: "/src/assets/New Laptop HP EliteBook 845 G8 16GB AMD Ryzen 7 SSD 512GB - ▷ Price_ ETB 92,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 48,
+    name: "HP Pavilion 14",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 90000,
+    currency: "ETB",
+    stock: 7,
+    location: "Bole",
+    description: "Compact laptop with Nvidia graphics",
+    specs: {
+      processor: "Nvidia",
+      ram: "16GB",
+      storage: "512GB SSD"
+    },
+    image: "/src/assets/New Laptop HP Pavilion 14 16GB Nvidia SSD 512GB - ▷ Price_ ETB 90,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 49,
+    name: "HP EliteBook 840 G8",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 75000,
+    currency: "ETB",
+    stock: 8,
+    seller: "NOUR COMPUTERS",
+    location: "Bole",
+    description: "Professional laptop for business users",
+    specs: {
+      processor: "Intel Core i5",
+      ram: "16GB",
+      storage: "512GB SSD"
+    },
+    image: "/src/assets/Laptop HP EliteBook 840 G8 16GB Intel Core i5 SSD 512GB - NOUR COMPUTERS ▷ Price_ ETB 75,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 50,
+    name: "HP EliteBook x360 1030 G4",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 59999,
+    currency: "ETB",
+    stock: 10,
+    location: "Bole",
+    description: "Convertible business laptop with touchscreen",
+    specs: {
+      processor: "Intel Core i5",
+      ram: "16GB",
+      storage: "512GB SSD"
+    },
+    image: "/src/assets/Laptop HP EliteBook x360 1030 G4 16GB Intel Core i5 SSD 512GB - ▷ Price_ ETB 59,999 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 51,
+    name: "HP Envy 15",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 52000,
+    currency: "ETB",
+    stock: 12,
+    seller: "Isayas Computer Trading",
+    location: "Bole",
+    description: "Stylish laptop for creative work",
+    specs: {
+      processor: "Intel Core i5",
+      ram: "16GB",
+      storage: "512GB SSD"
+    },
+    image: "/src/assets/Laptop HP Envy 15 16GB Intel Core i5 SSD 512GB - Isayas Computer Trading ▷ Price_ ETB 52,000 on Jiji.com.et [Bole].webp"
+  },
+
+  // ========== LAPTOPS - DELL & ACER ==========
+  {
+    id: 52,
+    name: "Acer Nitro V 15",
+    category: "Electronics",
+    subcategory: "Laptops",
+    price: 203000,
+    currency: "ETB",
+    stock: 2,
+    location: "Bole",
+    description: "High-performance gaming laptop",
+    specs: {
+      processor: "Intel Core i7",
+      ram: "16GB",
+      storage: "1TB SSD"
+    },
+    image: "/src/assets/New Laptop Acer Nitro V 15 16GB Intel Core i7 SSD 1T - ▷ Price_ ETB 203,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 53,
+    name: "Dell Latitude 7430",
     category: "Electronics",
     subcategory: "Laptops",
     price: 120000,
     currency: "ETB",
-    stock: 7,
-    description: "High-performance Windows laptop with 12th Gen Intel processor",
+    stock: 4,
+    seller: "Grim",
+    location: "Bole",
+    description: "Premium business laptop from Dell",
     specs: {
-      processor: "Intel Core i7-12700H",
+      processor: "Intel Core i7",
       ram: "16GB",
-      storage: "1TB SSD",
-      display: "15.6 inch 4K"
+      storage: "512GB SSD"
     },
-    image: "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=400"
+    image: "/src/assets/New Laptop Dell Latitude 7430 16GB Intel Core i7 SSD 512GB - Grim ▷ Price_ ETB 120,000 on Jiji.com.et [Bole].webp"
   },
   {
-    id: 19,
-    name: "HP Pavilion 15",
+    id: 54,
+    name: "Dell Inspiron 15",
     category: "Electronics",
     subcategory: "Laptops",
-    price: 55000,
-    currency: "ETB",
-    stock: 15,
-    description: "Affordable laptop for students and professionals",
-    specs: {
-      processor: "Intel Core i5-12450H",
-      ram: "8GB",
-      storage: "512GB SSD",
-      display: "15.6 inch Full HD"
-    },
-    image: "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=400"
-  },
-  {
-    id: 20,
-    name: "Lenovo ThinkPad X1 Carbon",
-    category: "Electronics",
-    subcategory: "Laptops",
-    price: 135000,
+    price: 90000,
     currency: "ETB",
     stock: 6,
-    description: "Business laptop with military-grade durability and long battery life",
+    seller: "TF COMPUTER",
+    location: "Bole",
+    description: "Reliable laptop for everyday use",
     specs: {
-      processor: "Intel Core i7-1360P",
+      processor: "Intel Core i7",
       ram: "16GB",
-      storage: "512GB SSD",
-      display: "14 inch 2.8K"
+      storage: "1TB SSD"
     },
-    image: "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=400"
-  },
-  {
-    id: 21,
-    name: "ASUS ROG Zephyrus G14",
-    category: "Electronics",
-    subcategory: "Laptops",
-    price: 145000,
-    currency: "ETB",
-    stock: 4,
-    description: "Powerful gaming laptop with RTX 4060 and AMD Ryzen 9",
-    specs: {
-      processor: "AMD Ryzen 9 7940HS",
-      ram: "16GB",
-      storage: "1TB SSD",
-      display: "14 inch QHD 165Hz",
-      gpu: "RTX 4060"
-    },
-    image: "https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=400"
-  },
-  {
-    id: 22,
-    name: "Acer Aspire 5",
-    category: "Electronics",
-    subcategory: "Laptops",
-    price: 42000,
-    currency: "ETB",
-    stock: 20,
-    description: "Budget-friendly laptop for everyday computing",
-    specs: {
-      processor: "Intel Core i3-1215U",
-      ram: "8GB",
-      storage: "256GB SSD",
-      display: "15.6 inch Full HD"
-    },
-    image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400"
+    image: "/src/assets/New Laptop Dell Inspiron 15 16GB Intel Core I7 SSD 1T - TF COMPUTER ▷ Price_ ETB 90,000 on Jiji.com.et [Bole].webp"
   },
 
-  // ========== HEADPHONES & EARBUDS ==========
+  // ========== EARBUDS & EARPHONES ==========
   {
-    id: 5,
-    name: "Sony WH-1000XM5",
+    id: 55,
+    name: "Soundcore R50i NC by Anker",
     category: "Electronics",
     subcategory: "Audio",
-    price: 25000,
-    currency: "ETB",
-    stock: 20,
-    description: "Industry-leading noise canceling wireless headphones",
-    specs: {
-      type: "Over-ear",
-      battery: "30 hours",
-      connectivity: "Bluetooth 5.2",
-      features: "Active Noise Cancellation"
-    },
-    image: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=400"
-  },
-  {
-    id: 6,
-    name: "AirPods Pro 2nd Gen",
-    category: "Electronics",
-    subcategory: "Audio",
-    price: 18000,
-    currency: "ETB",
-    stock: 25,
-    description: "Premium wireless earbuds with adaptive audio and transparency mode",
-    specs: {
-      type: "In-ear",
-      battery: "6 hours",
-      connectivity: "Bluetooth",
-      features: "Active Noise Cancellation"
-    },
-    image: "https://images.unsplash.com/photo-1606841837239-c5a1a4a07af7?w=400"
-  },
-  {
-    id: 23,
-    name: "AirPods 3rd Gen",
-    category: "Electronics",
-    subcategory: "Audio",
-    price: 12000,
-    currency: "ETB",
-    stock: 30,
-    description: "Wireless earbuds with spatial audio and sweat resistance",
-    specs: {
-      type: "In-ear",
-      battery: "6 hours",
-      connectivity: "Bluetooth",
-      features: "Spatial Audio"
-    },
-    image: "https://images.unsplash.com/photo-1588423771073-b8903fbb85b5?w=400"
-  },
-  {
-    id: 24,
-    name: "Samsung Galaxy Buds2 Pro",
-    category: "Electronics",
-    subcategory: "Audio",
-    price: 15000,
-    currency: "ETB",
-    stock: 22,
-    description: "Premium earbuds with 360 audio and intelligent ANC",
-    specs: {
-      type: "In-ear",
-      battery: "5 hours",
-      connectivity: "Bluetooth 5.3",
-      features: "Active Noise Cancellation"
-    },
-    image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=400"
-  },
-  {
-    id: 25,
-    name: "Bose QuietComfort 45",
-    category: "Electronics",
-    subcategory: "Audio",
-    price: 23000,
+    price: 5500,
     currency: "ETB",
     stock: 15,
-    description: "Premium headphones with legendary noise cancellation",
-    specs: {
-      type: "Over-ear",
-      battery: "24 hours",
-      connectivity: "Bluetooth 5.1",
-      features: "Active Noise Cancellation"
-    },
-    image: "https://images.unsplash.com/photo-1484704849700-f032a568e944?w=400"
-  },
-  {
-    id: 26,
-    name: "JBL Tune 760NC",
-    category: "Electronics",
-    subcategory: "Audio",
-    price: 8500,
-    currency: "ETB",
-    stock: 35,
-    description: "Affordable wireless headphones with active noise cancelling",
-    specs: {
-      type: "Over-ear",
-      battery: "35 hours",
-      connectivity: "Bluetooth 5.0",
-      features: "Active Noise Cancellation"
-    },
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400"
-  },
-  {
-    id: 27,
-    name: "Beats Studio Buds+",
-    category: "Electronics",
-    subcategory: "Audio",
-    price: 11000,
-    currency: "ETB",
-    stock: 28,
-    description: "Compact earbuds with powerful sound and transparency mode",
+    location: "Bole",
+    description: "Noise cancelling earbuds with long battery life",
     specs: {
       type: "In-ear",
-      battery: "9 hours",
-      connectivity: "Bluetooth",
       features: "Active Noise Cancellation"
     },
-    image: "https://images.unsplash.com/photo-1572536147248-ac59a8abfa4b?w=400"
+    image: "/src/assets/Soundcore R50i NC by Anker earbud - ▷ Price_ ETB 5,500 on Jiji.com.et [Bole].webp"
   },
   {
-    id: 28,
-    name: "Sennheiser Momentum 4",
+    id: 56,
+    name: "BOSE 330 ULTRA Wireless Bluetooth Earbuds",
     category: "Electronics",
     subcategory: "Audio",
-    price: 28000,
+    price: 4999,
     currency: "ETB",
-    stock: 10,
-    description: "Audiophile-grade headphones with exceptional sound quality",
+    stock: 12,
+    seller: "Yididia",
+    location: "Bole",
+    description: "Premium wireless earbuds with superior sound",
     specs: {
-      type: "Over-ear",
-      battery: "60 hours",
-      connectivity: "Bluetooth 5.2",
-      features: "Adaptive Noise Cancellation"
+      type: "In-ear",
+      connectivity: "Bluetooth"
     },
-    image: "https://images.unsplash.com/photo-1545127398-14699f92334b?w=400"
-  },
-
-  // ========== SMARTWATCHES & WEARABLES ==========
-  {
-    id: 29,
-    name: "Apple Watch Series 9",
-    category: "Electronics",
-    subcategory: "Wearables",
-    price: 32000,
-    currency: "ETB",
-    stock: 15,
-    description: "Advanced smartwatch with health tracking and fitness features",
-    specs: {
-      display: "1.9 inch OLED",
-      battery: "18 hours",
-      features: "ECG, Blood Oxygen, Always-On",
-      connectivity: "Bluetooth, WiFi"
-    },
-    image: "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=400"
+    image: "/src/assets/BOSE 330 ULTRA – Wireless Bluetooth Earbuds - Yididia ▷ Price_ ETB 4,999 on Jiji.com.et [Bole].webp"
   },
   {
-    id: 30,
-    name: "Samsung Galaxy Watch 6",
+    id: 57,
+    name: "JBL Live Beam 3 wireless earbud",
     category: "Electronics",
-    subcategory: "Wearables",
-    price: 24000,
+    subcategory: "Audio",
+    price: 4300,
     currency: "ETB",
     stock: 18,
-    description: "Feature-rich smartwatch with health monitoring",
+    seller: "Elacronics",
+    location: "Yeka",
+    description: "JBL quality sound in wireless earbuds",
     specs: {
-      display: "1.5 inch AMOLED",
-      battery: "40 hours",
-      features: "Sleep tracking, Body composition",
-      connectivity: "Bluetooth, LTE"
+      type: "In-ear",
+      connectivity: "Bluetooth"
     },
-    image: "https://images.unsplash.com/photo-1617625802912-cde586faf331?w=400"
+    image: "/src/assets/JBL Live Beam 3 wireless earbud - Elacronics ▷ Price_ ETB 4,300 on Jiji.com.et [Yeka].webp"
   },
   {
-    id: 31,
-    name: "Fitbit Charge 6",
+    id: 58,
+    name: "JBL Live Beam 3 Premium Earbuds",
     category: "Electronics",
-    subcategory: "Wearables",
-    price: 11000,
-    currency: "ETB",
-    stock: 25,
-    description: "Fitness tracker with heart rate monitoring and GPS",
-    specs: {
-      display: "1.04 inch AMOLED",
-      battery: "7 days",
-      features: "GPS, Heart Rate, Sleep tracking",
-      waterproof: "50m"
-    },
-    image: "https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?w=400"
-  },
-
-  // ========== TABLETS ==========
-  {
-    id: 32,
-    name: "iPad Pro 11-inch M2",
-    category: "Electronics",
-    subcategory: "Tablets",
-    price: 85000,
-    currency: "ETB",
-    stock: 8,
-    description: "Powerful tablet with M2 chip and ProMotion display",
-    specs: {
-      processor: "Apple M2",
-      storage: "256GB",
-      display: "11 inch Liquid Retina",
-      connectivity: "WiFi 6E"
-    },
-    image: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400"
-  },
-  {
-    id: 33,
-    name: "Samsung Galaxy Tab S9",
-    category: "Electronics",
-    subcategory: "Tablets",
-    price: 55000,
-    currency: "ETB",
-    stock: 12,
-    description: "Premium Android tablet with S Pen and DeX mode",
-    specs: {
-      processor: "Snapdragon 8 Gen 2",
-      storage: "128GB",
-      display: "11 inch AMOLED 120Hz",
-      connectivity: "WiFi 6E, 5G"
-    },
-    image: "https://images.unsplash.com/photo-1561154464-82e9adf32764?w=400"
-  },
-
-  // ========== TVs ==========
-  {
-    id: 9,
-    name: "Samsung 55\" 4K Smart TV",
-    category: "Electronics",
-    subcategory: "TVs",
-    price: 55000,
-    currency: "ETB",
-    stock: 10,
-    description: "Crystal UHD 4K Smart TV with HDR and built-in streaming apps",
-    specs: {
-      size: "55 inch",
-      resolution: "4K UHD",
-      features: "Smart TV, HDR10+",
-      connectivity: "WiFi, Bluetooth, HDMI"
-    },
-    image: "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=400"
-  },
-  {
-    id: 34,
-    name: "LG 65\" OLED C3",
-    category: "Electronics",
-    subcategory: "TVs",
-    price: 125000,
-    currency: "ETB",
-    stock: 5,
-    description: "Premium OLED TV with perfect blacks and gaming features",
-    specs: {
-      size: "65 inch",
-      resolution: "4K OLED",
-      features: "120Hz, G-Sync, Dolby Vision",
-      connectivity: "WiFi, HDMI 2.1"
-    },
-    image: "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=400"
-  },
-  {
-    id: 35,
-    name: "Sony 43\" 4K Smart TV",
-    category: "Electronics",
-    subcategory: "TVs",
-    price: 38000,
-    currency: "ETB",
-    stock: 15,
-    description: "Compact 4K TV perfect for bedrooms and small spaces",
-    specs: {
-      size: "43 inch",
-      resolution: "4K UHD",
-      features: "Google TV, HDR",
-      connectivity: "WiFi, Bluetooth"
-    },
-    image: "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=400"
-  },
-
-  // ========== CAMERAS ==========
-  {
-    id: 36,
-    name: "Canon EOS R6 Mark II",
-    category: "Electronics",
-    subcategory: "Cameras",
-    price: 165000,
-    currency: "ETB",
-    stock: 4,
-    description: "Professional mirrorless camera with exceptional autofocus",
-    specs: {
-      sensor: "24.2MP Full Frame",
-      video: "4K 60fps",
-      features: "In-body stabilization, Dual card slots",
-      battery: "760 shots"
-    },
-    image: "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400"
-  },
-  {
-    id: 37,
-    name: "Sony ZV-E10",
-    category: "Electronics",
-    subcategory: "Cameras",
-    price: 58000,
-    currency: "ETB",
-    stock: 10,
-    description: "Vlogging camera with excellent video features",
-    specs: {
-      sensor: "24.2MP APS-C",
-      video: "4K 30fps",
-      features: "Flip screen, Product showcase",
-      weight: "343g"
-    },
-    image: "https://images.unsplash.com/photo-1606980702796-66fb1ca0d598?w=400"
-  },
-
-  // ========== FASHION ==========
-  {
-    id: 7,
-    name: "Nike Air Max 270",
-    category: "Fashion",
-    subcategory: "Shoes",
-    price: 8500,
-    currency: "ETB",
-    stock: 30,
-    description: "Comfortable running shoes with Air Max cushioning",
-    specs: {
-      sizes: "40-45",
-      material: "Mesh and synthetic",
-      color: "Black/White",
-      style: "Athletic"
-    },
-    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400"
-  },
-  {
-    id: 38,
-    name: "Adidas Ultraboost 22",
-    category: "Fashion",
-    subcategory: "Shoes",
-    price: 10500,
-    currency: "ETB",
-    stock: 25,
-    description: "Premium running shoes with responsive Boost cushioning",
-    specs: {
-      sizes: "39-46",
-      material: "Primeknit",
-      color: "Core Black",
-      style: "Running"
-    },
-    image: "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=400"
-  },
-  {
-    id: 39,
-    name: "Converse Chuck Taylor All Star",
-    category: "Fashion",
-    subcategory: "Shoes",
-    price: 4200,
-    currency: "ETB",
-    stock: 40,
-    description: "Classic canvas sneakers, timeless style",
-    specs: {
-      sizes: "36-45",
-      material: "Canvas",
-      color: "Black/White",
-      style: "Casual"
-    },
-    image: "https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=400"
-  },
-  {
-    id: 8,
-    name: "Levi's 501 Original Jeans",
-    category: "Fashion",
-    subcategory: "Clothing",
-    price: 4500,
-    currency: "ETB",
-    stock: 40,
-    description: "Classic straight-fit jeans in premium denim",
-    specs: {
-      sizes: "28-38",
-      material: "100% Cotton Denim",
-      fit: "Straight",
-      color: "Blue"
-    },
-    image: "https://images.unsplash.com/photo-1542272604-787c3835535d?w=400"
-  },
-  {
-    id: 40,
-    name: "Nike Dri-FIT T-Shirt",
-    category: "Fashion",
-    subcategory: "Clothing",
-    price: 1800,
-    currency: "ETB",
-    stock: 60,
-    description: "Moisture-wicking athletic t-shirt",
-    specs: {
-      sizes: "S-XXL",
-      material: "Polyester",
-      fit: "Athletic",
-      color: "Various"
-    },
-    image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400"
-  },
-
-  // ========== HOME & KITCHEN ==========
-  {
-    id: 10,
-    name: "Instant Pot Duo 7-in-1",
-    category: "Home & Kitchen",
-    subcategory: "Appliances",
-    price: 12000,
-    currency: "ETB",
-    stock: 15,
-    description: "Multi-functional pressure cooker, slow cooker, rice cooker and more",
-    specs: {
-      capacity: "6 Quarts",
-      functions: "7-in-1",
-      features: "Programmable, Safety Lock",
-      power: "1000W"
-    },
-    image: "https://images.unsplash.com/photo-1585515320310-259814833e62?w=400"
-  },
-  {
-    id: 11,
-    name: "Dyson V15 Detect",
-    category: "Home & Kitchen",
-    subcategory: "Appliances",
-    price: 45000,
-    currency: "ETB",
-    stock: 6,
-    description: "Cordless vacuum cleaner with laser dust detection",
-    specs: {
-      type: "Cordless Stick Vacuum",
-      battery: "60 minutes",
-      features: "Laser detection, LCD screen",
-      weight: "3.0 kg"
-    },
-    image: "https://images.unsplash.com/photo-1558317374-067fb5f30001?w=400"
-  },
-  {
-    id: 41,
-    name: "Ninja Air Fryer",
-    category: "Home & Kitchen",
-    subcategory: "Appliances",
-    price: 9500,
+    subcategory: "Audio",
+    price: 3500,
     currency: "ETB",
     stock: 20,
-    description: "Large capacity air fryer for healthy cooking",
+    seller: "Luxury Electronics",
+    location: "Nifas Silk-Lafto",
+    description: "Premium acoustics wireless earbuds",
     specs: {
-      capacity: "5.5 Liters",
-      power: "1700W",
-      features: "Digital controls, 6 presets",
-      dishwasher: "Safe basket"
+      type: "In-ear",
+      connectivity: "Bluetooth"
     },
-    image: "https://images.unsplash.com/photo-1585515320310-259814833e62?w=400"
+    image: "/src/assets/JBL Live Beam 3 Premium Earbuds プレミアム音響 - Luxury Electronics ▷ Price_ ETB 3,500 on Jiji.com.et [Nifas Silk-Lafto].webp"
   },
   {
-    id: 42,
-    name: "Nespresso Vertuo Next",
-    category: "Home & Kitchen",
-    subcategory: "Appliances",
-    price: 15000,
+    id: 59,
+    name: "Powerbeats Pro Wireless Earbuds",
+    category: "Electronics",
+    subcategory: "Audio",
+    price: 3499,
     currency: "ETB",
-    stock: 12,
-    description: "Premium coffee machine with barcode technology",
+    stock: 15,
+    seller: "Yonas",
+    location: "Nifas Silk-Lafto",
+    description: "Wireless earbuds designed for sports and fitness",
     specs: {
-      type: "Capsule Coffee Machine",
-      capacity: "1.1L water tank",
-      features: "One-touch operation, Auto-off",
-      sizes: "5 cup sizes"
+      type: "In-ear",
+      features: "Sweat resistant"
     },
-    image: "https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?w=400"
-  },
-
-  // ========== BOOKS ==========
-  {
-    id: 12,
-    name: "The Alchemist by Paulo Coelho",
-    category: "Books",
-    subcategory: "Fiction",
-    price: 850,
-    currency: "ETB",
-    stock: 50,
-    description: "International bestseller about following your dreams",
-    specs: {
-      author: "Paulo Coelho",
-      pages: "208",
-      language: "English",
-      format: "Paperback"
-    },
-    image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400"
+    image: "/src/assets/Powerbeats Pro — Wireless Earbuds for Sports & Fitness - Yonas ▷ Price_ ETB 3,499 on Jiji.com.et [Nifas Silk-Lafto].webp"
   },
   {
-    id: 43,
-    name: "Atomic Habits by James Clear",
-    category: "Books",
-    subcategory: "Self-Help",
-    price: 950,
-    currency: "ETB",
-    stock: 35,
-    description: "Practical guide to building good habits and breaking bad ones",
-    specs: {
-      author: "James Clear",
-      pages: "320",
-      language: "English",
-      format: "Paperback"
-    },
-    image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400"
-  },
-  {
-    id: 44,
-    name: "Sapiens by Yuval Noah Harari",
-    category: "Books",
-    subcategory: "Non-Fiction",
-    price: 1100,
-    currency: "ETB",
-    stock: 28,
-    description: "Brief history of humankind from Stone Age to modern times",
-    specs: {
-      author: "Yuval Noah Harari",
-      pages: "464",
-      language: "English",
-      format: "Paperback"
-    },
-    image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400"
-  },
-
-  // ========== SPORTS & FITNESS ==========
-  {
-    id: 45,
-    name: "Bowflex Adjustable Dumbbells",
-    category: "Sports & Outdoors",
-    subcategory: "Fitness",
-    price: 28000,
-    currency: "ETB",
-    stock: 8,
-    description: "Space-saving adjustable dumbbells, 2-24kg per hand",
-    specs: {
-      weight: "2-24kg per dumbbell",
-      adjustments: "15 weight settings",
-      material: "Steel and plastic",
-      storage: "Compact"
-    },
-    image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=400"
-  },
-  {
-    id: 46,
-    name: "Yoga Mat Premium",
-    category: "Sports & Outdoors",
-    subcategory: "Fitness",
+    id: 60,
+    name: "VIP JBL HY-LY01 Wireless Earbuds",
+    category: "Electronics",
+    subcategory: "Audio",
     price: 2500,
     currency: "ETB",
-    stock: 45,
-    description: "Non-slip exercise mat with carrying strap",
+    stock: 25,
+    seller: "Mubarek",
+    location: "Yeka",
+    description: "Ultimate wireless earbuds for workouts and running",
     specs: {
-      size: "183cm x 61cm",
-      thickness: "6mm",
-      material: "TPE eco-friendly",
-      features: "Non-slip, Easy to clean"
+      type: "In-ear",
+      features: "Workout optimized"
     },
-    image: "https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?w=400"
+    image: "/src/assets/VIP JBL HY-LY01_ The Ultimate Wireless Earbuds for Workouts Running - Mubarek ▷ Price_ ETB 2,500 on Jiji.com.et [Yeka].webp"
   },
   {
-    id: 47,
-    name: "Wilson Basketball",
-    category: "Sports & Outdoors",
-    subcategory: "Sports Equipment",
-    price: 3200,
+    id: 61,
+    name: "Apple AirPods Pro 2",
+    category: "Electronics",
+    subcategory: "Audio",
+    price: 2200,
     currency: "ETB",
     stock: 30,
-    description: "Official size basketball for indoor and outdoor play",
+    seller: "E Market Online Shop",
+    location: "Yeka",
+    description: "Imported Apple AirPods Pro 2nd generation",
     specs: {
-      size: "Size 7",
-      material: "Composite leather",
-      use: "Indoor/Outdoor",
-      brand: "Wilson"
+      type: "In-ear",
+      features: "Active Noise Cancellation"
     },
-    image: "https://images.unsplash.com/photo-1546519638-68e109498ffc?w=400"
+    image: "/src/assets/Apple AirPods Pro 2 – Imported Directly a Good Product - E Market Online Shop ▷ Price_ ETB 2,200 on Jiji.com.et [Yeka].webp"
+  },
+  {
+    id: 62,
+    name: "时尚 Pro 5S Black Wireless Earbuds",
+    category: "Electronics",
+    subcategory: "Audio",
+    price: 1100,
+    currency: "ETB",
+    stock: 40,
+    seller: "Luxury Electronics",
+    location: "Yeka",
+    description: "Low latency gaming earbuds with style",
+    specs: {
+      type: "In-ear",
+      features: "Low latency gaming"
+    },
+    image: "/src/assets/时尚 Pro 5S 黑色无线耳机 Low Latency Gaming Earbuds - Luxury Electronics ▷ Price_ ETB 1,100 on Jiji.com.et [Yeka].webp"
+  },
+  {
+    id: 63,
+    name: "Pro 5s Airpod",
+    category: "Electronics",
+    subcategory: "Audio",
+    price: 949,
+    currency: "ETB",
+    stock: 50,
+    seller: "Eshi Tech",
+    location: "Nifas Silk-Lafto",
+    description: "Affordable wireless earbuds with good quality",
+    specs: {
+      type: "In-ear",
+      connectivity: "Bluetooth"
+    },
+    image: "/src/assets/Pro 5s Airpod - Eshi Tech ▷ Price_ ETB 949 on Jiji.com.et [Nifas Silk-Lafto].webp"
+  },
+
+  // ========== VEHICLES - ELECTRIC CARS ==========
+  {
+    id: 64,
+    name: "BYD Sealion 06 EV 2026",
+    category: "Vehicles",
+    subcategory: "Cars",
+    price: 8600000,
+    currency: "ETB",
+    stock: 1,
+    location: "Bole",
+    description: "Latest BYD electric SUV with advanced features",
+    specs: {
+      year: "2026",
+      type: "Electric Vehicle"
+    },
+    image: "/src/assets/New BYD Sealion 06 EV 2026 - ▷ Price_ ETB 8,600,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 65,
+    name: "BYD Song Plus 2025",
+    category: "Vehicles",
+    subcategory: "Cars",
+    price: 7300000,
+    currency: "ETB",
+    stock: 1,
+    seller: "Mebruuk Online Trading",
+    location: "Bole",
+    description: "Modern BYD SUV with great features",
+    specs: {
+      year: "2025",
+      color: "Gray"
+    },
+    image: "/src/assets/BYD Song Plus 2025 Gray - Mebruuk Online Trading ▷ Price_ ETB 7,300,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 66,
+    name: "BYD Song Plus 1.5 CVT Hybrid FWD 2024",
+    category: "Vehicles",
+    subcategory: "Cars",
+    price: 6500000,
+    currency: "ETB",
+    stock: 1,
+    seller: "Exit Auto Deal",
+    location: "Nifas Silk-Lafto",
+    description: "Hybrid SUV with excellent fuel efficiency",
+    specs: {
+      year: "2024",
+      color: "White",
+      transmission: "CVT"
+    },
+    image: "/src/assets/New BYD Song Plus 1.5 CVT Hybrid FWD 2024 White - Exit Auto Deal ▷ Price_ ETB 6,500,000 on Jiji.com.et [Nifas Silk-Lafto].webp"
+  },
+  {
+    id: 67,
+    name: "BYD Yuan Up 2025",
+    category: "Vehicles",
+    subcategory: "Cars",
+    price: 5850000,
+    currency: "ETB",
+    stock: 1,
+    seller: "Temita",
+    location: "Yeka",
+    description: "Compact BYD electric vehicle",
+    specs: {
+      year: "2025",
+      color: "White"
+    },
+    image: "/src/assets/New BYD Yuan Up 2025 White - Temita ▷ Price_ ETB 5,850,000 on Jiji.com.et [Yeka].webp"
+  },
+  {
+    id: 68,
+    name: "Dongfeng Nammi 01 2024",
+    category: "Vehicles",
+    subcategory: "Cars",
+    price: 4300000,
+    currency: "ETB",
+    stock: 1,
+    seller: "Leul",
+    location: "Akaky Kaliti",
+    description: "Modern Dongfeng electric vehicle",
+    specs: {
+      year: "2024",
+      color: "White"
+    },
+    image: "/src/assets/New Dongfeng Nammi 01 2024 White - Leul ▷ Price_ ETB 4,300,000 on Jiji.com.et [Akaky Kaliti].webp"
+  },
+  {
+    id: 69,
+    name: "BYD Seagull 2024",
+    category: "Vehicles",
+    subcategory: "Cars",
+    price: 3900000,
+    currency: "ETB",
+    stock: 1,
+    seller: "Yef G",
+    location: "Bole",
+    description: "Affordable BYD electric car",
+    specs: {
+      year: "2024",
+      color: "Beige"
+    },
+    image: "/src/assets/BYD Seagull 2024 Beige - Yef G ▷ Price_ ETB 3,900,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 70,
+    name: "Changan BenBen E-Star 2024",
+    category: "Vehicles",
+    subcategory: "Cars",
+    price: 3350000,
+    currency: "ETB",
+    stock: 1,
+    location: "Bole",
+    description: "Compact electric car from Changan",
+    specs: {
+      year: "2024",
+      color: "White"
+    },
+    image: "/src/assets/New Changan BenBen E-Star 2024 White - ▷ Price_ ETB 3,350,000 on Jiji.com.et [Bole].webp"
+  },
+
+  // ========== VEHICLES - TOYOTA ==========
+  {
+    id: 71,
+    name: "Toyota Hilux 2018",
+    category: "Vehicles",
+    subcategory: "Cars",
+    price: 16000000,
+    currency: "ETB",
+    stock: 1,
+    seller: "Yohanis Dese",
+    location: "Arada",
+    description: "Reliable Toyota Hilux pickup truck",
+    specs: {
+      year: "2018",
+      color: "Blue"
+    },
+    image: "/src/assets/Toyota Hilux 2018 Blue - Yohanis Dese ▷ Price_ ETB 16,000,000 on Jiji.com.et [Arada].webp"
+  },
+  {
+    id: 72,
+    name: "Toyota Hilux 2018",
+    category: "Vehicles",
+    subcategory: "Cars",
+    price: 14000000,
+    currency: "ETB",
+    stock: 1,
+    seller: "Phoenix 🔺️ ETHIOPIA 🇪🇹",
+    location: "Nifas Silk-Lafto",
+    description: "Durable Toyota Hilux for work and adventure",
+    specs: {
+      year: "2018",
+      color: "Gray"
+    },
+    image: "/src/assets/Toyota Hilux 2018 Gray - Phoenix 🔺️ ETHIOPIA 🇪🇹 ▷ Price_ ETB 14,000,000 on Jiji.com.et [Nifas Silk-Lafto].webp"
+  },
+  {
+    id: 73,
+    name: "Toyota Hilux 2017",
+    category: "Vehicles",
+    subcategory: "Cars",
+    price: 8700000,
+    currency: "ETB",
+    stock: 1,
+    seller: "Girum Gezahegn",
+    location: "Addis Ketema",
+    description: "Well-maintained Toyota Hilux",
+    specs: {
+      year: "2017",
+      color: "Silver"
+    },
+    image: "/src/assets/Toyota Hilux 2017 Silver - Girum Gezahegn ▷ Price_ ETB 8,700,000 on Jiji.com.et [Addis Ketema].webp"
+  },
+  {
+    id: 74,
+    name: "Toyota Hilux 2012",
+    category: "Vehicles",
+    subcategory: "Cars",
+    price: 6200000,
+    currency: "ETB",
+    stock: 1,
+    seller: "Efream Mamo",
+    location: "Bole",
+    description: "Classic Toyota Hilux still going strong",
+    specs: {
+      year: "2012"
+    },
+    image: "/src/assets/Toyota Hilux 2012 - Efream Mamo ▷ Price_ ETB 6,200,000 on Jiji.com.et [Bole].webp"
+  },
+  {
+    id: 75,
+    name: "Toyota Vitz 1.0 FWD 3dr 2004",
+    category: "Vehicles",
+    subcategory: "Cars",
+    price: 2900000,
+    currency: "ETB",
+    stock: 1,
+    seller: "Exit Auto Deal",
+    location: "Arada",
+    description: "Compact and fuel-efficient Toyota",
+    specs: {
+      year: "2004",
+      color: "Blue",
+      transmission: "FWD 3dr"
+    },
+    image: "/src/assets/Toyota Vitz 1.0 FWD 3dr 2004 Blue - Exit Auto Deal ▷ Price_ ETB 2,900,000 on Jiji.com.et [Arada].webp"
+  },
+  {
+    id: 76,
+    name: "Toyota Yaris 2003",
+    category: "Vehicles",
+    subcategory: "Cars",
+    price: 2430000,
+    currency: "ETB",
+    stock: 1,
+    seller: "Exit Auto Deal",
+    location: "Bole",
+    description: "Reliable small car perfect for city driving",
+    specs: {
+      year: "2003",
+      color: "Gray"
+    },
+    image: "/src/assets/Toyota Yaris 2003 Gray - Exit Auto Deal ▷ Price_ ETB 2,430,000 on Jiji.com.et [Bole].webp"
   }
 ];
 
 export const categories = [
   "Electronics",
-  "Fashion",
-  "Home & Kitchen",
-  "Books",
-  "Sports & Outdoors"
+  "Vehicles"
 ];
 
 export const getProductById = (id) => {

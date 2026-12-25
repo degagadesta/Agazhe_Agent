@@ -42,10 +42,10 @@ function ProductGrid({ products, onAddToCart, onViewDetail }) {
           {/* Product Info */}
           <div className="p-4">
             <div className="mb-2">
-              <span className="text-xs text-orange-500 font-semibold uppercase tracking-wide">
+              <span className="text-xs text-jiji-green font-semibold uppercase tracking-wide">
                 {product.category}
               </span>
-              <h3 className="font-bold text-lg text-gray-800 line-clamp-2 mt-1 hover:text-orange-500 cursor-pointer transition"
+              <h3 className="font-bold text-lg text-gray-800 line-clamp-2 mt-1 hover:text-jiji-green cursor-pointer transition"
                   onClick={() => onViewDetail(product.id)}>
                 {product.name}
               </h3>
@@ -80,7 +80,7 @@ function ProductGrid({ products, onAddToCart, onViewDetail }) {
             {/* Price and Stock */}
             <div className="flex items-center justify-between mb-4 pt-3 border-t border-gray-100">
               <div>
-                <p className="text-2xl font-bold text-orange-500">
+                <p className="text-2xl font-bold text-gray-900">
                   {product.price.toLocaleString()}
                   <span className="text-sm text-gray-500 ml-1">ETB</span>
                 </p>
@@ -96,7 +96,7 @@ function ProductGrid({ products, onAddToCart, onViewDetail }) {
               <button
                 onClick={() => onAddToCart(product.id)}
                 disabled={product.stock === 0}
-                className="flex-1 bg-orange-500 hover:bg-orange-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white py-2.5 rounded-lg transition-all font-medium flex items-center justify-center space-x-2 shadow-md hover:shadow-lg"
+                className="flex-1 bg-jiji-orange hover:bg-jiji-orange-hover disabled:bg-gray-300 disabled:cursor-not-allowed text-white py-2.5 rounded-lg transition-all font-medium flex items-center justify-center space-x-2 shadow-md hover:shadow-lg"
               >
                 <ShoppingCart className="w-4 h-4" />
                 <span>Add to Cart</span>
