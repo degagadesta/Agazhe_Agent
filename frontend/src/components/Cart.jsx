@@ -1,6 +1,6 @@
 import { Trash2, ShoppingBag, Plus, Minus } from 'lucide-react';
 
-function Cart({ cart, onRemoveItem, onUpdateQuantity }) {
+function Cart({ cart, onRemoveItem, onUpdateQuantity, onCheckout }) {
   if (!cart || cart.items.length === 0) {
     return (
       <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-6 sticky top-24">
@@ -96,7 +96,9 @@ function Cart({ cart, onRemoveItem, onUpdateQuantity }) {
           </span>
         </div>
 
-        <button className="w-full bg-jiji-orange hover:bg-jiji-orange-hover text-white font-semibold py-3 rounded-lg transition mt-4">
+        <button 
+          onClick={onCheckout}
+          className="w-full bg-jiji-orange hover:bg-jiji-orange-hover text-white font-semibold py-3 rounded-lg transition mt-4">
           Proceed to Checkout
         </button>
         

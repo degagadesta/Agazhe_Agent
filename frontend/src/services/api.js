@@ -87,6 +87,18 @@ class APIClient {
   async health() {
     return this.request('/health');
   }
+
+  // Orders
+  async createOrder(orderData) {
+    return this.request('/orders', {
+      method: 'POST',
+      body: JSON.stringify(orderData),
+    });
+  }
+
+  async trackOrder(orderRef, phone) {
+    return this.request(`/orders/track?orderRef=${encodeURIComponent(orderRef)}&phone=${encodeURIComponent(phone)}`);
+  }
 }
 
 export const api = new APIClient();

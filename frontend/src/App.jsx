@@ -3,12 +3,15 @@ import ProductGrid from './components/ProductGrid';
 import Cart from './components/Cart';
 import Header from './components/Header';
 import FloatingAssistant from './components/FloatingAssistant';
+import Checkout from './components/Checkout';
+import OrderTracking from './components/OrderTracking';
+import AdminDashboard from './components/AdminDashboard';
 import { mockProducts } from './data/mockData';
 
 function App() {
   const [cart, setCart] = useState({ items: [], total: 0, subtotal: 0, tax: 0 });
   const [showCart, setShowCart] = useState(false);
-  const [view, setView] = useState('home'); // 'home', 'products', 'productDetail'
+  const [view, setView] = useState('home'); // 'home', 'products', 'productDetail', 'checkout', 'trackOrder', 'admin'
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -99,6 +102,22 @@ function App() {
     setView('productDetail');
   };
 
+  const handleCheckout = () => {
+    if (cart.items.length > 0) {
+      setShowCart(false);
+      setView('checkout');
+    }
+  };
+
+  const handleOrderComplete = (order) => {
+    // Clear cart after successful order
+    setCart({ items: [], total: 0, subtotal: 0, tax: 0 });
+  };
+
+  const handleBackFromCheckout = () => {
+    setView('home');
+  };
+
   const handleSearch = (query) => {
     setSearchQuery(query);
     setView('products');
@@ -181,6 +200,29 @@ function App() {
         onNavigate={setView}
       />
 
+      {/* Full-width views — outside the grid */}
+      {view === 'checkout' && (
+        <div className="container mx-auto px-4 py-6">
+          <Checkout
+            cart={cart}
+            onBack={handleBackFromCheckout}
+            onOrderComplete={handleOrderComplete}
+          />
+        </div>
+      )}
+
+      {view === 'trackOrder' && (
+        <div className="container mx-auto px-4 py-6">
+          <OrderTracking onBack={() => setView('home')} />
+        </div>
+      )}
+
+      {view === 'admin' && (
+        <AdminDashboard onBack={() => setView('home')} />
+      )}
+
+      {/* Normal grid layout for home / products / productDetail */}
+      {view !== 'checkout' && view !== 'trackOrder' && view !== 'admin' && (
       <div className="container mx-auto px-4 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Content */}
@@ -360,11 +402,13 @@ function App() {
                 cart={cart}
                 onRemoveItem={handleRemoveFromCart}
                 onUpdateQuantity={handleUpdateQuantity}
+                onCheckout={handleCheckout}
               />
             </div>
           </div>
         </div>
       </div>
+      )} {/* end normal grid */}
 
       {/* Floating AI Assistant */}
       <FloatingAssistant
