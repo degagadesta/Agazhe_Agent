@@ -120,9 +120,15 @@ function App() {
   };
 
   const handleOrderComplete = (order) => {
-    // Clear cart after successful order
+    // Clear cart after successful order (voice or form checkout)
     setCart({ items: [], total: 0, subtotal: 0, tax: 0 });
+    // If order came from AI voice/chat (has orderReference), store it for display
+    if (order?.orderReference) {
+      setLastOrder(order);
+    }
   };
+
+  const [lastOrder, setLastOrder] = useState(null);
 
   const handleBackFromCheckout = () => {
     navigate('home');
@@ -435,6 +441,8 @@ function App() {
         onUpdateQuantity={handleUpdateQuantity}
         onViewProduct={handleViewProductDetail}
         onFilterProducts={handleFilterProducts}
+        onOrderComplete={handleOrderComplete}
+        cart={cart}
       />
     </div>
   );

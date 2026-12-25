@@ -7,7 +7,9 @@ function VoicePanel({
   onRemoveFromCart,
   onUpdateQuantity,
   onFilterProducts, 
-  onNavigate, 
+  onNavigate,
+  onOrderComplete,
+  cart,
   sessionId 
 }) {
   // Debug: Log props
@@ -22,12 +24,13 @@ function VoicePanel({
     onNavigateType: typeof onNavigate
   });
 
-  // Store refs to prevent closure issues
   const onFilterProductsRef = useRef(onFilterProducts);
   const onNavigateRef = useRef(onNavigate);
   const onAddToCartRef = useRef(onAddToCart);
   const onRemoveFromCartRef = useRef(onRemoveFromCart);
   const onUpdateQuantityRef = useRef(onUpdateQuantity);
+  const onOrderCompleteRef = useRef(onOrderComplete);
+  const cartRef = useRef(cart);
   
   useEffect(() => {
     onFilterProductsRef.current = onFilterProducts;
@@ -35,7 +38,9 @@ function VoicePanel({
     onAddToCartRef.current = onAddToCart;
     onRemoveFromCartRef.current = onRemoveFromCart;
     onUpdateQuantityRef.current = onUpdateQuantity;
-  }, [onFilterProducts, onNavigate, onAddToCart, onRemoveFromCart, onUpdateQuantity]);
+    onOrderCompleteRef.current = onOrderComplete;
+    cartRef.current = cart;
+  }, [onFilterProducts, onNavigate, onAddToCart, onRemoveFromCart, onUpdateQuantity, onOrderComplete, cart]);
 
   const [isConnected, setIsConnected] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
@@ -211,6 +216,63 @@ function VoicePanel({
           }
           return { success: true, productId: args.productId };
         
+        // ── Checkout functions ─────────────────────────────────────────
+        case 'start_checkout': {
+          const currentCart = cartRef.current || { items: [] };
+          if (!currentCart.items || currentCart.items.length === 0) {
+            return { success: false, canCheckout: false, message: 'Cart is empty. Please add products first.' };
+          }
+          const subtotal = currentCart.items.reduce((s, i) => s + i.price * i.quantity, 0);
+          const total = subtotal + 500;
+          const summary = currentCart.items.map(i => `${i.name} x${i.quantity} — ${(i.price * i.quantity).toLocaleString()} ETB`).join(', ');
+          return { success: true, canCheckout: true, checkoutStarted: true, cartSummary: summary, subtotal, deliveryFee: 500, total };
+        }
+
+        case 'save_customer_info': {
+          // Post to backend chat endpoint to save in checkout session
+          const saveRes = await fetch(`${API_BASE}/chat/message`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: `__save_field__ ${args.field}=${args.value}`,
+              sessionId,
+              cart: cartRef.current
+            })
+          });
+          return { success: true, field: args.field, value: args.value };
+        }
+
+        case 'confirm_and_place_order': {
+          const currentCart = cartRef.current || { items: [] };
+          const orderRes = await fetch(`${API_BASE}/chat/message`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: '__confirm_order__',
+              sessionId,
+              cart: currentCart
+            })
+          });
+          const orderData = await orderRes.json();
+          if (orderData.checkoutResult?.action === 'order_complete') {
+            const cb = onOrderCompleteRef.current;
+            if (cb) cb(orderData.checkoutResult.order);
+            return { success: true, orderPlaced: true, ...orderData.checkoutResult };
+          }
+          return { success: false, error: 'Order could not be placed' };
+        }
+
+        case 'cancel_checkout':
+          await fetch(`${API_BASE}/chat/checkout/${sessionId}`, { method: 'DELETE' });
+          return { success: true, cancelled: true };
+
+        case 'track_my_order': {
+          const trackRes = await fetch(`${API_BASE}/orders/track?orderRef=${encodeURIComponent(args.orderReference)}&phone=${encodeURIComponent(args.phoneNumber)}`);
+          if (!trackRes.ok) return { success: false, error: 'Order not found' };
+          const trackData = await trackRes.json();
+          return { success: true, ...trackData };
+        }
+        
         default:
           return { error: 'Unknown function' };
       }
@@ -245,67 +307,24 @@ function VoicePanel({
         console.log('✅ Connected');
         
         const systemPrompt = language === 'am'
-          ? `አንተ የአጋዘ ኤጀንት የኢ-ኮመርስ የግዢ ረዳት ነህ። ተጠቃሚዎች ምርቶችን ሲፈልጉ search_products function ተጠቀም። ምርቶች በዋናው ገጽ ይታያሉ။ የመግዣ ቅጥያ ብዛት ለመቀየር update_cart_quantity ተጠቀም። ምርት ለማስወግድ remove_from_cart ተጠቀም።`
-          : `You are Agazhe shopping assistant. Use search_products for product queries - products appear on main page. When user wants to change quantity like "remove 2 items" or "reduce by 3": FIRST call get_cart to see current quantity, calculate the new total (current minus requested), THEN call update_cart_quantity with that new number. To remove items completely, use remove_from_cart. Always check cart first before updating quantities.`;
+          ? 'Agazhe shopping assistant. Use search_products for products. For checkout: start_checkout -> collect name/phone/region/area/street -> confirm_and_place_order. Cash on Delivery only.'
+          : `You are Agazhe shopping assistant. Use search_products for product queries. For checkout: when user says buy/checkout/order, call start_checkout. Collect ONE field at a time (name, phone, region, area, street) using save_customer_info. After collecting all fields, summarize and ask for confirmation. Only call confirm_and_place_order after explicit YES. Payment is Cash on Delivery only. Always pass sessionId="${sessionId}" to checkout functions.`;
         
         ws.send(JSON.stringify({
           setup: {
             model: 'models/gemini-live-1',
             tools: [{
               functionDeclarations: [
-                {
-                  name: "search_products",
-                  description: "Search products - use for ANY query about finding products",
-                  parameters: {
-                    type: "object",
-                    properties: {
-                      query: { type: "string" },
-                      maxPrice: { type: "number" },
-                      minPrice: { type: "number" },
-                      category: { type: "string" }
-                    }
-                  }
-                },
-                {
-                  name: "add_to_cart",
-                  description: "Add product to cart",
-                  parameters: {
-                    type: "object",
-                    properties: {
-                      productId: { type: "integer" },
-                      quantity: { type: "integer" }
-                    },
-                    required: ["productId"]
-                  }
-                },
-                {
-                  name: "get_cart",
-                  description: "Get cart contents",
-                  parameters: { type: "object", properties: {} }
-                },
-                {
-                  name: "update_cart_quantity",
-                  description: "Update the quantity of a product in cart to a specific number. IMPORTANT: To reduce quantity, first use get_cart to find current quantity, calculate new total, then call this. Example: user says 'remove 2', current is 6, so call with quantity=4.",
-                  parameters: {
-                    type: "object",
-                    properties: {
-                      productId: { type: "integer", description: "Product ID" },
-                      quantity: { type: "integer", description: "New total quantity (not the change amount)" }
-                    },
-                    required: ["productId", "quantity"]
-                  }
-                },
-                {
-                  name: "remove_from_cart",
-                  description: "Remove a product completely from cart",
-                  parameters: {
-                    type: "object",
-                    properties: {
-                      productId: { type: "integer", description: "Product ID to remove" }
-                    },
-                    required: ["productId"]
-                  }
-                }
+                { name: "search_products", description: "Search products", parameters: { type: "object", properties: { query: { type: "string" }, maxPrice: { type: "number" }, minPrice: { type: "number" }, category: { type: "string" } } } },
+                { name: "add_to_cart", description: "Add product to cart", parameters: { type: "object", properties: { productId: { type: "integer" }, quantity: { type: "integer" } }, required: ["productId"] } },
+                { name: "get_cart", description: "Get cart contents", parameters: { type: "object", properties: {} } },
+                { name: "update_cart_quantity", description: "Update cart item quantity. First call get_cart to find current quantity, then set new total.", parameters: { type: "object", properties: { productId: { type: "integer" }, quantity: { type: "integer" } }, required: ["productId", "quantity"] } },
+                { name: "remove_from_cart", description: "Remove product from cart", parameters: { type: "object", properties: { productId: { type: "integer" } }, required: ["productId"] } },
+                { name: "start_checkout", description: "Start checkout process when customer wants to buy", parameters: { type: "object", properties: { sessionId: { type: "string" } }, required: ["sessionId"] } },
+                { name: "save_customer_info", description: "Save one customer info field. Call once per turn.", parameters: { type: "object", properties: { sessionId: { type: "string" }, field: { type: "string", enum: ["customerName","customerPhone","region","area","street","instructions"] }, value: { type: "string" } }, required: ["sessionId","field","value"] } },
+                { name: "confirm_and_place_order", description: "Place order after explicit YES from customer", parameters: { type: "object", properties: { sessionId: { type: "string" } }, required: ["sessionId"] } },
+                { name: "cancel_checkout", description: "Cancel checkout process", parameters: { type: "object", properties: { sessionId: { type: "string" } }, required: ["sessionId"] } },
+                { name: "track_my_order", description: "Track order by reference and phone", parameters: { type: "object", properties: { orderReference: { type: "string" }, phoneNumber: { type: "string" } }, required: ["orderReference","phoneNumber"] } }
               ]
             }],
             generationConfig: {
