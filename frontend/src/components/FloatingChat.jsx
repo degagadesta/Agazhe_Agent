@@ -162,19 +162,22 @@ function FloatingChat({
         if (onCheckoutSessionUpdate) onCheckoutSessionUpdate(response.checkoutSession);
       }
 
-      setMessages(prev => [...prev, {
-        role: 'assistant',
-        content: response.message,
-        timestamp: new Date().toISOString(),
-        products: response.products || []
-      }]);
+      const hasContent = (response.message && response.message.trim().length > 0) || (response.products && response.products.length > 0);
+      if (hasContent) {
+        setMessages(prev => [...prev, {
+          role: 'assistant',
+          content: response.message || '',
+          timestamp: new Date().toISOString(),
+          products: response.products || []
+        }]);
+      }
 
       setIsLoading(false);
     } catch (error) {
       console.error('Chat error:', error);
       setMessages(prev => [...prev, {
         role: 'assistant',
-        content: "I'm having trouble connecting. Make sure the backend is running on port 5000.",
+        content: "Something went wrong on our end. Please try again shortly. 🙏",
         timestamp: new Date().toISOString(),
         products: []
       }]);
@@ -218,7 +221,8 @@ function FloatingChat({
           <div>
             <div className="flex items-center space-x-1.5">
               <h3 className="font-semibold tracking-wide">
-                {mode === 'voice' ? 'Voice Assistant' : mode === 'complaint' ? 'File a Complaint' : 'AI Shopping Assistant'}
+
+                {mode === 'voice' ? 'አጋዥ Voice Assistant' : 'አጋዥ AI Assistant'}
               </h3>
               <Sparkles className="w-3.5 h-3.5 text-yellow-200 animate-pulse" />
             </div>
@@ -303,12 +307,15 @@ function FloatingChat({
                   </div>
                   <div>
 
-                    <div className={`rounded-2xl px-3.5 py-2.5 ${message.role === 'user'
-                      ? 'bg-jiji-green text-white shadow-lg'
-                      : 'bg-white text-gray-800 shadow-md border border-gray-100'
-                      }`}>
-                      <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
-                    </div>
+                    {/* Only show text bubble when there are no product cards */}
+                    {(!message.products || message.products.length === 0) && (
+                      <div className={`rounded-2xl px-3.5 py-2.5 ${message.role === 'user'
+                        ? 'bg-jiji-green text-white shadow-lg'
+                        : 'bg-white text-gray-800 shadow-md border border-gray-100'
+                        }`}>
+                        <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
+                      </div>
+                    )}
 
                     {/* Display product cards if present */}
                     {message.products && message.products.length > 0 && (
@@ -373,12 +380,13 @@ function FloatingChat({
                   <div className="w-8 h-8 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center shadow-md">
                     <Bot className="w-4 h-4 text-white" />
                   </div>
-                  <div className="bg-white rounded-2xl px-4 py-3 shadow-md border border-gray-100">
-                    <div className="flex space-x-1.5 items-center h-4">
+                  <div className="bg-white rounded-2xl px-4 py-3 shadow-md border border-gray-100 flex items-center space-x-2">
+                    <div className="flex space-x-1 items-center">
                       <div className="w-2.5 h-2.5 bg-jiji-green rounded-full animate-bounce"></div>
-                      <div className="w-2.5 h-2.5 bg-jiji-green rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                      <div className="w-2.5 h-2.5 bg-jiji-green rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                      <div className="w-2.5 h-2.5 bg-jiji-green rounded-full animate-bounce" style={{ animationDelay: '0.15s' }}></div>
+                      <div className="w-2.5 h-2.5 bg-jiji-green rounded-full animate-bounce" style={{ animationDelay: '0.3s' }}></div>
                     </div>
+                    <span className="text-xs text-gray-400">Searching products…</span>
                   </div>
 t                </div>
               </div>

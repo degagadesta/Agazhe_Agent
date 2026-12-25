@@ -18,6 +18,7 @@ import ordersRouter from './routes/orders.js';
 import adminRouter from './routes/admin.js';
 import complaintsRouter from './routes/complaints.js';
 import { isGeminiConfigured, geminiKeyCount } from './services/geminiKeys.js';
+import complaintsRouter from './routes/complaints.js';
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -64,6 +65,7 @@ app.use('/api/products', productsRouter);
 app.use('/api/cart', cartRouter);
 app.use('/api/translate', translateRouter);
 app.use('/api/gemini', geminiRouter);
+app.use('/api/complaints', complaintsRouter);
 app.use('/api/orders', ordersRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/complaints', complaintsRouter);

@@ -32,7 +32,7 @@ function Header({ cartItemCount, onCartClick, onSearch, onNavigate }) {
             onClick={() => handleNav('home')}
             className="flex items-center space-x-2.5 flex-shrink-0 group"
           >
-            
+
             <div className="text-left">
               <p className="text-xl font-bold text-white leading-none">Jiji</p>
               <p className="text-[10px] text-white/80 leading-none mt-0.5">Ethiopia</p>
@@ -43,36 +43,42 @@ function Header({ cartItemCount, onCartClick, onSearch, onNavigate }) {
           <nav className="hidden md:flex items-center gap-1 flex-shrink-0">
             <button
               onClick={() => handleNav('home')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
-                activeNav === 'home'
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${activeNav === 'home'
                   ? 'bg-white/20 text-white'
                   : 'text-white/80 hover:bg-white/10 hover:text-white'
-              }`}
+                }`}
             >
               <Home className="w-4 h-4" />
               Home
             </button>
             <button
               onClick={() => handleNav('products')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
-                activeNav === 'products'
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${activeNav === 'products'
                   ? 'bg-white/20 text-white'
                   : 'text-white/80 hover:bg-white/10 hover:text-white'
-              }`}
+                }`}
             >
               <Grid className="w-4 h-4" />
               All Products
             </button>
             <button
               onClick={() => handleNav('trackOrder')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
-                activeNav === 'trackOrder'
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${activeNav === 'trackOrder'
                   ? 'bg-white/20 text-white'
                   : 'text-white/80 hover:bg-white/10 hover:text-white'
-              }`}
+                }`}
             >
               <Search className="w-4 h-4" />
               Track Order
+            </button>
+            <button
+              onClick={() => handleNav('adminComplaints')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${activeNav === 'adminComplaints'
+                  ? 'bg-white/20 text-white'
+                  : 'text-white/80 hover:bg-white/10 hover:text-white'
+                }`}
+            >
+              Admin
             </button>
           </nav>
 
@@ -161,27 +167,24 @@ function Header({ cartItemCount, onCartClick, onSearch, onNavigate }) {
             <div className="space-y-1">
               <button
                 onClick={() => handleNav('home')}
-                className={`flex items-center gap-2 w-full px-3 py-2.5 rounded-lg text-sm font-medium transition ${
-                  activeNav === 'home' ? 'bg-white/20 text-white' : 'text-white/80 hover:bg-white/10'
-                }`}
+                className={`flex items-center gap-2 w-full px-3 py-2.5 rounded-lg text-sm font-medium transition ${activeNav === 'home' ? 'bg-white/20 text-white' : 'text-white/80 hover:bg-white/10'
+                  }`}
               >
                 <Home className="w-4 h-4" />
                 Home
               </button>
               <button
                 onClick={() => handleNav('products')}
-                className={`flex items-center gap-2 w-full px-3 py-2.5 rounded-lg text-sm font-medium transition ${
-                  activeNav === 'products' ? 'bg-white/20 text-white' : 'text-white/80 hover:bg-white/10'
-                }`}
+                className={`flex items-center gap-2 w-full px-3 py-2.5 rounded-lg text-sm font-medium transition ${activeNav === 'products' ? 'bg-white/20 text-white' : 'text-white/80 hover:bg-white/10'
+                  }`}
               >
                 <Grid className="w-4 h-4" />
                 All Products
               </button>
               <button
                 onClick={() => handleNav('trackOrder')}
-                className={`flex items-center gap-2 w-full px-3 py-2.5 rounded-lg text-sm font-medium transition ${
-                  activeNav === 'trackOrder' ? 'bg-white/20 text-white' : 'text-white/80 hover:bg-white/10'
-                }`}
+                className={`flex items-center gap-2 w-full px-3 py-2.5 rounded-lg text-sm font-medium transition ${activeNav === 'trackOrder' ? 'bg-white/20 text-white' : 'text-white/80 hover:bg-white/10'
+                  }`}
               >
                 <Search className="w-4 h-4" />
                 Track Order
