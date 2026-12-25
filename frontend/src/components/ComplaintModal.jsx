@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, AlertCircle, CheckCircle, Loader2, MessageSquareWarning } from 'lucide-react';
+import { X, AlertCircle, CheckCircle, Loader2, MessageSquare } from 'lucide-react';
 
 const API_BASE = import.meta.env.VITE_API_URL
   ? (import.meta.env.VITE_API_URL.endsWith('/api')
@@ -53,7 +53,7 @@ function ComplaintModal({ onClose, sessionId }) {
         {/* Header */}
         <div className="bg-jiji-green text-white px-5 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <MessageSquareWarning className="w-5 h-5" />
+            <MessageSquare className="w-5 h-5" />
             <h2 className="font-semibold text-base">File a Complaint</h2>
           </div>
           <button onClick={onClose} className="p-1.5 hover:bg-white/20 rounded-lg transition">
