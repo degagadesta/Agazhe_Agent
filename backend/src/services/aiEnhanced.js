@@ -158,7 +158,7 @@ export async function chatWithFunctions(userMessage, history = [], sessionId = n
 
     // Create model with function declarations
     const model = genAI.getGenerativeModel({
-      model: 'gemini-1.5-pro',
+      model: 'gemini-1.5-pro-latest',
       generationConfig: {
         temperature: 0.7,
         maxOutputTokens: 1500,
