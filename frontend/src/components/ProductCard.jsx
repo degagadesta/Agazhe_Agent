@@ -1,6 +1,6 @@
 import { ShoppingCart, Eye, Star } from 'lucide-react';
 
-function ProductCard({ product, onAddToCart, onViewDetails, compact = false }) {
+function ProductCard({ product, onAddToCart = () => { }, onViewDetails = () => { }, compact = false }) {
   const formatPrice = (price) => {
     return new Intl.NumberFormat('en-ET', {
       minimumFractionDigits: 0,

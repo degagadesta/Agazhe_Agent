@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import { v4 as uuidv4 } from '../utils/uuid';
+import ProductCard from './ProductCard';
 
 /* ─────────────────────────────────────────────
    VOICE PANEL
@@ -193,8 +194,8 @@ function VoicePanel() {
         {transcript.map((msg, idx) => (
           <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end animate-msg-right' : 'justify-start animate-msg-left'}`}>
             <div className={`max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm ${msg.role === 'user'
-                ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg shadow-orange-200'
-                : 'bg-white text-gray-800 shadow-md border border-gray-100'
+              ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg shadow-orange-200'
+              : 'bg-white text-gray-800 shadow-md border border-gray-100'
               }`}>
               {msg.text}
             </div>
@@ -219,8 +220,8 @@ function VoicePanel() {
             onClick={isRecording ? stopRecording : startRecording}
             disabled={!isConnected}
             className={`p-5 rounded-full shadow-lg transition-all duration-200 hover:scale-110 disabled:opacity-50 disabled:cursor-not-allowed ${isRecording
-                ? 'bg-red-500 hover:bg-red-600 animate-pulse'
-                : 'bg-gradient-to-br from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600'
+              ? 'bg-red-500 hover:bg-red-600 animate-pulse'
+              : 'bg-gradient-to-br from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600'
               }`}
           >
             {isRecording ? <MicOff className="w-7 h-7 text-white" /> : <Mic className="w-7 h-7 text-white" />}
@@ -242,8 +243,9 @@ function VoicePanel() {
 /* ─────────────────────────────────────────────
    MAIN FLOATING CHAT WINDOW
 ───────────────────────────────────────────── */
-function FloatingChat({ onClose }) {
+function FloatingChat({ onClose, onNavigate, onSelectProduct, onAddToCart }) {
   const [mode, setMode] = useState('chat');
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
   const [sessionId] = useState(() => {
     const stored = localStorage.getItem('agazhe_session_id');
@@ -277,6 +279,30 @@ function FloatingChat({ onClose }) {
     localStorage.setItem('chatHistory', JSON.stringify(messages));
   }, [messages]);
 
+  const handleViewDetails = (product) => {
+    console.log('handleViewDetails called with:', product);
+    // Use the existing navigation system
+    if (onSelectProduct) {
+      console.log('Calling onSelectProduct with product.id:', product.id);
+      onSelectProduct(product.id);
+    }
+    // Close the chat
+    onClose();
+  };
+
+  const handleAddToCart = (product) => {
+    // Use the existing add to cart function
+    if (onAddToCart) {
+      onAddToCart(product.id, 1);
+    }
+    // Show confirmation in chat
+    setMessages(prev => [...prev, {
+      role: 'assistant',
+      content: `✅ Added ${product.name} to your cart!`,
+      timestamp: new Date().toISOString()
+    }]);
+  };
+
   const sendMessage = async (e) => {
     e.preventDefault();
     if (!input.trim() || isLoading) return;
@@ -286,12 +312,12 @@ function FloatingChat({ onClose }) {
     setInput('');
     setMessages(prev => [...prev, { role: 'user', content: userMessage, timestamp: new Date().toISOString() }]);
     setIsLoading(true);
+
     try {
       const response = await api.sendMessage(userMessage, sessionId);
 
       // Show cart notification if cart was updated
       if (response.cart) {
-        // Could add a toast notification here
         console.log('Cart updated:', response.cart);
       }
 
@@ -304,13 +330,7 @@ function FloatingChat({ onClose }) {
         cart: response.cart
       }]);
 
-      // If products were found, also filter the main page
-      if (response.products && response.products.length > 0 && onFilterProducts) {
-        onFilterProducts(response.products, userMessage);
-        if (onNavigate) {
-          onNavigate('products');
-        }
-      }
+      setIsLoading(false);
     } catch (error) {
       console.error('Chat error:', error);
       setMessages(prev => [...prev, {
@@ -319,7 +339,6 @@ function FloatingChat({ onClose }) {
         timestamp: new Date().toISOString(),
         products: []
       }]);
-    } finally {
       setIsLoading(false);
     }
   };
@@ -443,11 +462,27 @@ function FloatingChat({ onClose }) {
                   </div>
                   <div>
                     <div className={`rounded-2xl px-3.5 py-2.5 ${message.role === 'user'
-                        ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg shadow-orange-200'
-                        : 'bg-white text-gray-800 shadow-md border border-gray-100'
+                      ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg shadow-orange-200'
+                      : 'bg-white text-gray-800 shadow-md border border-gray-100'
                       }`}>
                       <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
                     </div>
+
+                    {/* Display product cards if present */}
+                    {message.products && message.products.length > 0 && (
+                      <div className="mt-2 space-y-2">
+                        {message.products.map((product) => (
+                          <ProductCard
+                            key={product.id}
+                            product={product}
+                            compact={true}
+                            onViewDetails={handleViewDetails}
+                            onAddToCart={handleAddToCart}
+                          />
+                        ))}
+                      </div>
+                    )}
+
                     <p className="text-xs text-gray-400 mt-1 px-1">
                       {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </p>
