@@ -192,11 +192,10 @@ function VoicePanel() {
         )}
         {transcript.map((msg, idx) => (
           <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end animate-msg-right' : 'justify-start animate-msg-left'}`}>
-            <div className={`max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm ${
-              msg.role === 'user'
+            <div className={`max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm ${msg.role === 'user'
                 ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg shadow-orange-200'
                 : 'bg-white text-gray-800 shadow-md border border-gray-100'
-            }`}>
+              }`}>
               {msg.text}
             </div>
           </div>
@@ -219,11 +218,10 @@ function VoicePanel() {
           <button
             onClick={isRecording ? stopRecording : startRecording}
             disabled={!isConnected}
-            className={`p-5 rounded-full shadow-lg transition-all duration-200 hover:scale-110 disabled:opacity-50 disabled:cursor-not-allowed ${
-              isRecording
+            className={`p-5 rounded-full shadow-lg transition-all duration-200 hover:scale-110 disabled:opacity-50 disabled:cursor-not-allowed ${isRecording
                 ? 'bg-red-500 hover:bg-red-600 animate-pulse'
                 : 'bg-gradient-to-br from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600'
-            }`}
+              }`}
           >
             {isRecording ? <MicOff className="w-7 h-7 text-white" /> : <Mic className="w-7 h-7 text-white" />}
           </button>
@@ -290,8 +288,6 @@ function FloatingChat({ onClose }) {
     setIsLoading(true);
     try {
       const response = await api.sendMessage(userMessage, sessionId);
-      setMessages(prev => [...prev, { role: 'assistant', content: response.message, timestamp: new Date().toISOString() }]);
-    } catch {
 
       // Show cart notification if cart was updated
       if (response.cart) {
@@ -307,7 +303,7 @@ function FloatingChat({ onClose }) {
         language: response.language,
         cart: response.cart
       }]);
-      
+
       // If products were found, also filter the main page
       if (response.products && response.products.length > 0 && onFilterProducts) {
         onFilterProducts(response.products, userMessage);
@@ -320,7 +316,8 @@ function FloatingChat({ onClose }) {
       setMessages(prev => [...prev, {
         role: 'assistant',
         content: "I'm having trouble connecting. Make sure the backend is running on port 5000.",
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
+        products: []
       }]);
     } finally {
       setIsLoading(false);
@@ -396,18 +393,16 @@ function FloatingChat({ onClose }) {
       <div className="flex border-b border-gray-100 bg-white flex-shrink-0">
         <button
           onClick={() => setMode('chat')}
-          className={`flex-1 flex items-center justify-center space-x-1.5 py-2.5 text-xs font-medium transition-all duration-200 ${
-            mode === 'chat' ? 'text-orange-600 border-b-2 border-orange-500' : 'text-gray-400 hover:text-gray-600'
-          }`}
+          className={`flex-1 flex items-center justify-center space-x-1.5 py-2.5 text-xs font-medium transition-all duration-200 ${mode === 'chat' ? 'text-orange-600 border-b-2 border-orange-500' : 'text-gray-400 hover:text-gray-600'
+            }`}
         >
           <MessageSquare className="w-3.5 h-3.5" />
           <span>Chat</span>
         </button>
         <button
           onClick={() => setMode('voice')}
-          className={`flex-1 flex items-center justify-center space-x-1.5 py-2.5 text-xs font-medium transition-all duration-200 ${
-            mode === 'voice' ? 'text-orange-600 border-b-2 border-orange-500' : 'text-gray-400 hover:text-gray-600'
-          }`}
+          className={`flex-1 flex items-center justify-center space-x-1.5 py-2.5 text-xs font-medium transition-all duration-200 ${mode === 'voice' ? 'text-orange-600 border-b-2 border-orange-500' : 'text-gray-400 hover:text-gray-600'
+            }`}
         >
           <Mic className="w-3.5 h-3.5" />
           <span>Voice</span>
@@ -442,17 +437,15 @@ function FloatingChat({ onClose }) {
                 className={`flex ${message.role === 'user' ? 'justify-end animate-msg-right' : 'justify-start animate-msg-left'}`}
               >
                 <div className={`flex space-x-2 max-w-[85%] ${message.role === 'user' ? 'flex-row-reverse space-x-reverse' : ''}`}>
-                  <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center shadow-md ${
-                    message.role === 'user' ? 'bg-gradient-to-br from-orange-500 to-red-500' : 'bg-gradient-to-br from-gray-700 to-gray-900'
-                  }`}>
+                  <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center shadow-md ${message.role === 'user' ? 'bg-gradient-to-br from-orange-500 to-red-500' : 'bg-gradient-to-br from-gray-700 to-gray-900'
+                    }`}>
                     {message.role === 'user' ? <User className="w-4 h-4 text-white" /> : <Bot className="w-4 h-4 text-white" />}
                   </div>
                   <div>
-                    <div className={`rounded-2xl px-3.5 py-2.5 ${
-                      message.role === 'user'
+                    <div className={`rounded-2xl px-3.5 py-2.5 ${message.role === 'user'
                         ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg shadow-orange-200'
                         : 'bg-white text-gray-800 shadow-md border border-gray-100'
-                    }`}>
+                      }`}>
                       <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
                     </div>
                     <p className="text-xs text-gray-400 mt-1 px-1">
