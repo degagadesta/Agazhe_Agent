@@ -1,7 +1,19 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { products, searchProducts, getProductsByCategory, getProductsInPriceRange } from '../data/products.js';
+import { getActiveGeminiKey, isQuotaError, rotateGeminiKey } from './geminiKeys.js';
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+function buildModel(apiKey) {
+  const genAI = new GoogleGenerativeAI(apiKey);
+  return genAI.getGenerativeModel({
+    model: 'gemini-2.5-pro',
+    generationConfig: {
+      temperature: 0.7,
+      topK: 40,
+      topP: 0.95,
+      maxOutputTokens: 1024,
+    }
+  });
+}
 
 // Function calling definitions
 const tools = [
@@ -102,15 +114,7 @@ function executeFunction(functionName, args) {
 
 export async function chatWithAI(userMessage, conversationHistory = []) {
   try {
-    const model = genAI.getGenerativeModel({ 
-      model: 'gemini-2.5-pro',
-      generationConfig: {
-        temperature: 0.7,
-        topK: 40,
-        topP: 0.95,
-        maxOutputTokens: 1024,
-      }
-    });
+    const model = buildModel(getActiveGeminiKey());
 
     // Build conversation context
     const systemPrompt = `You are an AI shopping assistant for an Ethiopian e-commerce platform. Your role is to help customers find products, answer questions, and provide recommendations.
@@ -157,17 +161,17 @@ Remember: You have access to real product data. Use the function calls to retrie
     // Check if AI wants to call functions (simulated function calling)
     // For demo purposes, we'll use simple keyword matching
     let functionResults = null;
-    
-    if (userMessage.toLowerCase().includes('search') || 
-        userMessage.toLowerCase().includes('looking for') ||
-        userMessage.toLowerCase().includes('show me') ||
-        userMessage.toLowerCase().includes('find')) {
-      
+
+    if (userMessage.toLowerCase().includes('search') ||
+      userMessage.toLowerCase().includes('looking for') ||
+      userMessage.toLowerCase().includes('show me') ||
+      userMessage.toLowerCase().includes('find')) {
+
       // Extract search terms
       const searchTerms = userMessage.toLowerCase()
         .replace(/search|looking for|show me|find|i want|i need/g, '')
         .trim();
-      
+
       if (searchTerms) {
         functionResults = searchProducts(searchTerms);
       }
@@ -191,6 +195,10 @@ Please present these products to the user in a friendly, helpful way. Include pr
     };
 
   } catch (error) {
+    // Quota exhaustion: rotate to the next key and retry the request once
+    if (isQuotaError(error) && rotateGeminiKey(error.message)) {
+      return chatWithAI(userMessage, conversationHistory);
+    }
     console.error('AI Service Error:', error);
     throw new Error('Failed to process AI request: ' + error.message);
   }

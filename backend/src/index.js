@@ -8,7 +8,7 @@ dotenv.config();
 // Debug: Check if API key is loaded
 console.log('\n🔑 Environment Variables Loaded:');
 console.log('  PORT:', process.env.PORT);
-console.log('  GEMINI_API_KEY:', process.env.GEMINI_API_KEY ? process.env.GEMINI_API_KEY.substring(0, 25) + '...' : '❌ NOT SET');
+console.log('  Gemini keys:', isGeminiConfigured() ? `${geminiKeyCount()} loaded (auto-rotation on quota errors)` : '❌ NOT SET');
 console.log('  NODE_ENV:', process.env.NODE_ENV);
 console.log('');
 
@@ -17,6 +17,7 @@ import productsRouter from './routes/products.js';
 import cartRouter from './routes/cart.js';
 import translateRouter from './routes/translate.js';
 import geminiRouter from './routes/gemini.js';
+import { isGeminiConfigured, geminiKeyCount } from './services/geminiKeys.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -71,7 +72,8 @@ app.get('/api/health', (req, res) => {
     status: 'ok',
     message: 'Agazhe Agent API',
     timestamp: new Date().toISOString(),
-    geminiConfigured: !!process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'dummy-key',
+    geminiConfigured: isGeminiConfigured(),
+    geminiKeyCount: geminiKeyCount(),
   });
 });
 
@@ -89,7 +91,7 @@ app.use((req, res) => {
 app.listen(PORT, () => {
   console.log(`\n🚀 Agazhe Agent Backend running on port ${PORT}`);
   console.log(`📡 API: http://localhost:${PORT}/api`);
-  console.log(`🤖 Gemini AI: ${process.env.GEMINI_API_KEY ? '✅ Configured' : '⚠️  Not configured (fallback mode)'}\n`);
+  console.log(`🤖 Gemini AI: ${isGeminiConfigured() ? `✅ Configured (${geminiKeyCount()} key(s), auto-rotation on quota errors)` : '⚠️  Not configured (fallback mode)'}\n`);
 });
 
 export default app;

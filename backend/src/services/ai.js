@@ -1,15 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { products, searchProducts, getProductsByCategory, getProductsInPriceRange, getProductById } from '../data/products.js';
-
-// Get API key dynamically (not at import time)
-function getAPIKey() {
-  return process.env.GEMINI_API_KEY;
-}
-
-function isAPIConfigured() {
-  const key = getAPIKey();
-  return key && key !== 'dummy-key' && key.length > 10;
-}
+import { isGeminiConfigured as isAPIConfigured, getActiveGeminiKey, withGeminiRetry } from './geminiKeys.js';
 
 const SYSTEM_CONTEXT = `You are an AI shopping assistant for Agazhe Agent, an Ethiopian e-commerce platform.
 
@@ -92,34 +83,36 @@ export async function chat(userMessage, history = []) {
 
   try {
     console.log('🌐 Calling Gemini API...');
-    const genAI = new GoogleGenerativeAI(getAPIKey());
-    const model = genAI.getGenerativeModel({
-      model: 'gemini-3.5-flash',
-      generationConfig: {
-        temperature: 0.7,
-        maxOutputTokens: 800,
-      },
-    });
-
     const chatHistory = history.map(msg => ({
       role: msg.role === 'user' ? 'user' : 'model',
       parts: [{ text: msg.content }],
     }));
-
-    const chatSession = model.startChat({
-      history: [
-        { role: 'user', parts: [{ text: SYSTEM_CONTEXT }] },
-        { role: 'model', parts: [{ text: 'Understood. I am an AI shopping assistant for Agazhe Agent. How can I help you today?' }] },
-        ...chatHistory,
-      ],
-    });
 
     let prompt = userMessage;
     if (foundProducts.length > 0) {
       prompt += `\n\nFound products:\n${JSON.stringify(foundProducts, null, 2)}`;
     }
 
-    const result = await chatSession.sendMessage(prompt);
+    const result = await withGeminiRetry(async (apiKey) => {
+      const genAI = new GoogleGenerativeAI(apiKey);
+      const model = genAI.getGenerativeModel({
+        model: 'gemini-3.5-flash',
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 800,
+        },
+      });
+
+      const chatSession = model.startChat({
+        history: [
+          { role: 'user', parts: [{ text: SYSTEM_CONTEXT }] },
+          { role: 'model', parts: [{ text: 'Understood. I am an AI shopping assistant for Agazhe Agent. How can I help you today?' }] },
+          ...chatHistory,
+        ],
+      });
+
+      return await chatSession.sendMessage(prompt);
+    });
     const responseText = result.response.text();
 
     console.log('✅ Gemini response received');
