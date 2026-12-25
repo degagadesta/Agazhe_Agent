@@ -187,7 +187,7 @@ function App() {
                       {filteredProducts.length} products found
                     </span>
                   </div>
-                  
+
                   {filterLabel && (
                     <div className="mb-3 p-3 bg-purple-50 border border-purple-200 rounded-lg flex items-center justify-between">
                       <div className="flex items-center space-x-2">
@@ -207,15 +207,15 @@ function App() {
                       </button>
                     </div>
                   )}
-                  
+
                   <div className="flex flex-wrap gap-2">
                     {categories.map(category => (
                       <button
                         key={category}
                         onClick={() => setSelectedCategory(category)}
                         className={`px-4 py-2 rounded-full text-sm font-medium transition ${selectedCategory === category
-                            ? 'bg-orange-500 text-white'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                          ? 'bg-orange-500 text-white'
+                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                           }`}
                       >
                         {category}
@@ -287,10 +287,10 @@ function App() {
 
                     <div className="mb-6">
                       <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${selectedProduct.stock > 10
-                          ? 'bg-green-100 text-green-800'
-                          : selectedProduct.stock > 0
-                            ? 'bg-yellow-100 text-yellow-800'
-                            : 'bg-red-100 text-red-800'
+                        ? 'bg-green-100 text-green-800'
+                        : selectedProduct.stock > 0
+                          ? 'bg-yellow-100 text-yellow-800'
+                          : 'bg-red-100 text-red-800'
                         }`}>
                         {selectedProduct.stock > 0 ? `${selectedProduct.stock} in stock` : 'Out of stock'}
                       </span>
@@ -350,7 +350,6 @@ function App() {
         onUpdateQuantity={handleUpdateQuantity}
         onViewProduct={handleViewProductDetail}
         onFilterProducts={handleFilterProducts}
-        sessionId={sessionId}
       />
     </div>
   );

@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import { v4 as uuidv4 } from '../utils/uuid';
+
 import VoicePanel from './VoicePanelSimple';
 
 function FloatingChat({ 
@@ -26,8 +27,8 @@ function FloatingChat({
       onNavigate: !!onNavigate
     });
   }, []);
-
   const [mode, setMode] = useState('chat');
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
   const [sessionId] = useState(() => {
     const stored = localStorage.getItem('agazhe_session_id');
@@ -61,6 +62,30 @@ function FloatingChat({
     localStorage.setItem('chatHistory', JSON.stringify(messages));
   }, [messages]);
 
+  const handleViewDetails = (product) => {
+    console.log('handleViewDetails called with:', product);
+    // Use the existing navigation system
+    if (onSelectProduct) {
+      console.log('Calling onSelectProduct with product.id:', product.id);
+      onSelectProduct(product.id);
+    }
+    // Close the chat
+    onClose();
+  };
+
+  const handleAddToCart = (product) => {
+    // Use the existing add to cart function
+    if (onAddToCart) {
+      onAddToCart(product.id, 1);
+    }
+    // Show confirmation in chat
+    setMessages(prev => [...prev, {
+      role: 'assistant',
+      content: `✅ Added ${product.name} to your cart!`,
+      timestamp: new Date().toISOString()
+    }]);
+  };
+
   const sendMessage = async (e) => {
     e.preventDefault();
     if (!input.trim() || isLoading) return;
@@ -70,8 +95,16 @@ function FloatingChat({
     setInput('');
     setMessages(prev => [...prev, { role: 'user', content: userMessage, timestamp: new Date().toISOString() }]);
     setIsLoading(true);
+
     try {
       const response = await api.sendMessage(userMessage, sessionId);
+
+
+      // Show cart notification if cart was updated
+      if (response.cart) {
+        console.log('Cart updated:', response.cart);
+      }
+
       setMessages(prev => [...prev, {
         role: 'assistant',
         content: response.message,
@@ -79,13 +112,7 @@ function FloatingChat({
         products: response.products || []
       }]);
 
-      // If products were found, also filter the main page
-      if (response.products && response.products.length > 0 && onFilterProducts) {
-        onFilterProducts(response.products, userMessage);
-        if (onNavigate) {
-          onNavigate('products');
-        }
-      }
+      setIsLoading(false);
     } catch (error) {
       console.error('Chat error:', error);
       setMessages(prev => [...prev, {
@@ -94,7 +121,6 @@ function FloatingChat({
         timestamp: new Date().toISOString(),
         products: []
       }]);
-    } finally {
       setIsLoading(false);
     }
   };
@@ -213,6 +239,7 @@ function FloatingChat({
                     {message.role === 'user' ? <User className="w-4 h-4 text-white" /> : <Bot className="w-4 h-4 text-white" />}
                   </div>
                   <div>
+
                     <div className={`rounded-2xl px-3.5 py-2.5 ${
                       message.role === 'user'
                         ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg shadow-orange-200'
@@ -220,6 +247,22 @@ function FloatingChat({
                     }`}>
                       <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
                     </div>
+
+                    {/* Display product cards if present */}
+                    {message.products && message.products.length > 0 && (
+                      <div className="mt-2 space-y-2">
+                        {message.products.map((product) => (
+                          <ProductCard
+                            key={product.id}
+                            product={product}
+                            compact={true}
+                            onViewDetails={handleViewDetails}
+                            onAddToCart={handleAddToCart}
+                          />
+                        ))}
+                      </div>
+                    )}
+
                     <p className="text-xs text-gray-400 mt-1 px-1">
                       {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </p>
