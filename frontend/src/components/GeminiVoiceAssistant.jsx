@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Mic, MicOff, X, Volume2, VolumeX, Globe, Loader } from 'lucide-react';
+import { API_BASE } from '../services/api';
 
 function GeminiVoiceAssistant({ 
   onClose, 
@@ -33,7 +34,7 @@ function GeminiVoiceAssistant({
       switch (name) {
         case 'search_products':
           // Fetch all products
-          const searchResponse = await fetch('http://localhost:5000/api/products');
+          const searchResponse = await fetch(`${API_BASE}/products`);
           const { products } = await searchResponse.json();
           
           // Filter products based on args
@@ -87,7 +88,7 @@ function GeminiVoiceAssistant({
         
         case 'add_to_cart':
           // Fetch product details to validate
-          const productResponse = await fetch(`http://localhost:5000/api/products/${args.productId}`);
+          const productResponse = await fetch(`${API_BASE}/products/${args.productId}`);
           if (!productResponse.ok) {
             return { success: false, error: 'Product not found' };
           }
@@ -99,7 +100,7 @@ function GeminiVoiceAssistant({
           }
           
           // Also update backend cart
-          await fetch(`http://localhost:5000/api/cart/${sessionId}/items`, {
+          await fetch(`${API_BASE}/cart/${sessionId}/items`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -116,7 +117,7 @@ function GeminiVoiceAssistant({
           };
         
         case 'get_cart':
-          const cartResponse = await fetch(`http://localhost:5000/api/cart/${sessionId}`);
+          const cartResponse = await fetch(`${API_BASE}/cart/${sessionId}`);
           const { cart } = await cartResponse.json();
           
           return {
@@ -127,7 +128,7 @@ function GeminiVoiceAssistant({
           };
         
         case 'remove_from_cart':
-          await fetch(`http://localhost:5000/api/cart/${sessionId}/items/${args.productId}`, {
+          await fetch(`${API_BASE}/cart/${sessionId}/items/${args.productId}`, {
             method: 'DELETE'
           });
           
@@ -138,7 +139,7 @@ function GeminiVoiceAssistant({
           return { success: true };
         
         case 'compare_products':
-          const compareResponse = await fetch('http://localhost:5000/api/products');
+          const compareResponse = await fetch(`${API_BASE}/products`);
           const allProducts = await compareResponse.json();
           const compared = allProducts.products.filter(p => 
             args.productIds.includes(p.id)
@@ -157,7 +158,7 @@ function GeminiVoiceAssistant({
         
         case 'show_all_products':
           // Reset filters and show all products
-          const allProductsResponse = await fetch('http://localhost:5000/api/products');
+          const allProductsResponse = await fetch(`${API_BASE}/products`);
           const { products: allProds } = await allProductsResponse.json();
           
           if (onFilterProducts) {
@@ -196,7 +197,7 @@ function GeminiVoiceAssistant({
       setStatus('Connecting to Gemini...');
       
       // Get API key from backend
-      const response = await fetch('http://localhost:5000/api/gemini/key');
+      const response = await fetch(`${API_BASE}/gemini/key`);
       const { apiKey } = await response.json();
       
       // Try multiple Live API models with fallback strategy

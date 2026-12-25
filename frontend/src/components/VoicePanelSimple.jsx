@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Mic, MicOff, Volume2, VolumeX, Globe, Loader } from 'lucide-react';
+import { API_BASE } from '../services/api';
 
 function VoicePanel({ 
   onAddToCart, 
@@ -58,7 +59,7 @@ function VoicePanel({
     try {
       switch (name) {
         case 'search_products':
-          const searchResponse = await fetch('http://localhost:5000/api/products');
+          const searchResponse = await fetch(`${API_BASE}/products`);
           const { products } = await searchResponse.json();
           
           let filtered = products;
@@ -134,7 +135,7 @@ function VoicePanel({
         
         case 'add_to_cart':
           console.log('🛒 add_to_cart: Starting with args:', args);
-          const productResponse = await fetch(`http://localhost:5000/api/products/${args.productId}`);
+          const productResponse = await fetch(`${API_BASE}/products/${args.productId}`);
           if (!productResponse.ok) return { success: false, error: 'Product not found' };
           const { product } = await productResponse.json();
           console.log('✅ Product fetched:', product.name);
@@ -149,7 +150,7 @@ function VoicePanel({
           }
           
           console.log('📡 Posting to backend cart...');
-          await fetch(`http://localhost:5000/api/cart/${sessionId}/items`, {
+          await fetch(`${API_BASE}/cart/${sessionId}/items`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ productId: args.productId, quantity: args.quantity || 1 })
@@ -159,7 +160,7 @@ function VoicePanel({
           return { success: true, productName: product.name, price: product.price, quantity: args.quantity || 1 };
         
         case 'get_cart':
-          const cartResponse = await fetch(`http://localhost:5000/api/cart/${sessionId}`);
+          const cartResponse = await fetch(`${API_BASE}/cart/${sessionId}`);
           const { cart } = await cartResponse.json();
           return { success: true, itemCount: cart.items?.length || 0, total: cart.total || 0, items: cart.items || [] };
         
@@ -172,7 +173,7 @@ function VoicePanel({
           // If quantity is 0 or less, remove the item
           if (args.quantity <= 0) {
             console.log('⚠️ Quantity is 0 or less, removing item');
-            await fetch(`http://localhost:5000/api/cart/${sessionId}/items/${args.productId}`, { method: 'DELETE' });
+            await fetch(`${API_BASE}/cart/${sessionId}/items/${args.productId}`, { method: 'DELETE' });
             if (removeFromCartFn) {
               removeFromCartFn(args.productId);
               console.log('✅ onRemoveFromCart called');
@@ -191,7 +192,7 @@ function VoicePanel({
           
           // Update backend
           console.log('📡 Updating backend cart quantity...');
-          await fetch(`http://localhost:5000/api/cart/${sessionId}/items/${args.productId}`, {
+          await fetch(`${API_BASE}/cart/${sessionId}/items/${args.productId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ quantity: args.quantity })
@@ -202,7 +203,7 @@ function VoicePanel({
         
         case 'remove_from_cart':
           console.log('🗑️ remove_from_cart: Starting with args:', args);
-          await fetch(`http://localhost:5000/api/cart/${sessionId}/items/${args.productId}`, { method: 'DELETE' });
+          await fetch(`${API_BASE}/cart/${sessionId}/items/${args.productId}`, { method: 'DELETE' });
           const removeCartFn = onRemoveFromCartRef.current || onRemoveFromCart;
           if (removeCartFn) {
             removeCartFn(args.productId);
@@ -231,7 +232,7 @@ function VoicePanel({
   const connectToGemini = async () => {
     try {
       setStatus('Connecting...');
-      const response = await fetch('http://localhost:5000/api/gemini/key');
+      const response = await fetch(`${API_BASE}/gemini/key`);
       const { apiKey } = await response.json();
       
       console.log('🔄 Connecting with gemini-live-1');

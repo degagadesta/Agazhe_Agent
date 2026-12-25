@@ -1,4 +1,10 @@
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+// Normalize the configured URL so both "https://host" and "https://host/api" work
+function normalizeApiBase(url) {
+  const base = String(url).replace(/\/+$/, '');
+  return base.endsWith('/api') ? base : `${base}/api`;
+}
+
+export const API_BASE = normalizeApiBase(import.meta.env.VITE_API_URL || 'http://localhost:5000/api');
 const TIMEOUT = 30000;
 const MAX_RETRIES = 2;
 
@@ -94,7 +100,7 @@ export async function sendChatMessage(message, language = 'en') {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ 
+      body: JSON.stringify({
         message,
         language,
         sessionId: 'voice-session-' + Date.now()
@@ -119,9 +125,9 @@ export async function translateToAmharic(text) {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ 
+      body: JSON.stringify({
         text,
-        targetLanguage: 'am' 
+        targetLanguage: 'am'
       }),
     });
 

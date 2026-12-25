@@ -1,5 +1,11 @@
 // API Configuration
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+// Normalize the configured URL so both "https://host" and "https://host/api" work
+function normalizeApiBase(url) {
+  const base = String(url).replace(/\/+$/, '');
+  return base.endsWith('/api') ? base : `${base}/api`;
+}
+
+const API_BASE_URL = normalizeApiBase(import.meta.env.VITE_API_URL || 'http://localhost:5000/api');
 
 // Retry configuration
 const MAX_RETRIES = 3;
@@ -42,7 +48,7 @@ const fetchWithTimeout = async (url, options, timeout = REQUEST_TIMEOUT) => {
 // Generic API request handler with retry logic
 const apiRequest = async (endpoint, options = {}, retries = MAX_RETRIES) => {
   const url = `${API_BASE_URL}${endpoint}`;
-  
+
   const config = {
     headers: {
       'Content-Type': 'application/json',
@@ -108,13 +114,13 @@ export const chatWithAI = async (message, sessionId) => {
     };
   } catch (error) {
     console.error('Chat API error:', error);
-    
+
     // Fallback to mock data if backend is unavailable
     if (error.status === undefined || error.status >= 500) {
       console.warn('Backend unavailable, using fallback');
       return getFallbackResponse(message);
     }
-    
+
     throw error;
   }
 };
@@ -200,7 +206,7 @@ export const checkBackendHealth = async () => {
 // Fallback response when backend is unavailable
 const getFallbackResponse = (message) => {
   const lowerMessage = message.toLowerCase();
-  
+
   if (lowerMessage.includes('smartphone') || lowerMessage.includes('phone')) {
     return {
       message: "I found some great smartphones for you! However, I'm currently having trouble connecting to the product database. Please try again in a moment for the latest prices and availability.",
@@ -208,7 +214,7 @@ const getFallbackResponse = (message) => {
       timestamp: new Date().toISOString(),
     };
   }
-  
+
   return {
     message: "I'm your AI shopping assistant! I can help you find products, compare options, and answer questions. However, I'm currently experiencing connectivity issues. Please try again in a moment.",
     products: [],
