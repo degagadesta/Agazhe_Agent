@@ -1,3 +1,6 @@
+import dotenv from 'dotenv';
+dotenv.config();
+
 /**
  * Shared Gemini API key manager with automatic rotation on quota errors.
  *

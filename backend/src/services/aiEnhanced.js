@@ -156,7 +156,7 @@ export async function chatWithFunctions(userMessage, history = [], sessionId = n
 
       // Create model with function declarations
       const model = genAI.getGenerativeModel({
-        model: 'gemini-1.5-pro-latest',
+        model: 'gemini-3.5-flash-lite',
         generationConfig: {
           temperature: 0.7,
           maxOutputTokens: 1500,
@@ -190,7 +190,7 @@ export async function chatWithFunctions(userMessage, history = [], sessionId = n
       let products = [];
       let cartAction = null;
 
-      while (response.functionCalls()) {
+      while (response.functionCalls && response.functionCalls() && response.functionCalls().length > 0) {
         const functionCalls = response.functionCalls();
         console.log('🔧 Function calls requested:', functionCalls.length);
 
@@ -256,8 +256,16 @@ export async function chatWithFunctions(userMessage, history = [], sessionId = n
       }
 
       // Get final text response
-      const responseText = response.text();
+      let responseText = response.text();
       console.log('✅ Gemini response received');
+
+      // Strip any leaked function-call syntax Gemini sometimes emits mid-loop
+      // e.g. `search_products(query="shoes")` or search_products(query="shoes")
+      const functionCallLeakPattern = /^[\s`]*\w+\s*\([^)]*\)\s*`?\s*$/;
+      if (functionCallLeakPattern.test(responseText.trim())) {
+        console.log('🧹 Stripped leaked function call text from response');
+        responseText = '';
+      }
 
       // Remove duplicates from products array
       const uniqueProducts = Array.from(
@@ -320,7 +328,7 @@ export async function translateMessage(message, targetLanguage) {
   try {
     const genAI = new GoogleGenerativeAI(getActiveGeminiKey());
     const model = genAI.getGenerativeModel({
-      model: 'gemini-1.5-flash',
+      model: 'gemini-3.5-flash-lite',
       generationConfig: {
         temperature: 0.3,
         maxOutputTokens: 500,
@@ -338,7 +346,7 @@ export async function translateMessage(message, targetLanguage) {
       if (isQuotaError(error) && rotateGeminiKey(error.message)) {
         const retryGenAI = new GoogleGenerativeAI(getActiveGeminiKey());
         const retryModel = retryGenAI.getGenerativeModel({
-          model: 'gemini-1.5-flash',
+          model: 'gemini-3.5-flash-lite',
           generationConfig: { temperature: 0.3, maxOutputTokens: 500 }
         });
         result = await retryModel.generateContent(prompt);
