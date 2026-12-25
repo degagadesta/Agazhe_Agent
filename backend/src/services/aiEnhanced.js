@@ -173,7 +173,7 @@ export async function chatWithFunctions(userMessage, history = [], sessionId = n
       const genAI = new GoogleGenerativeAI(apiKey);
 
       const model = genAI.getGenerativeModel({
-        model: 'gemini-3.5-flash-lite',
+        model: 'gemini-flash-latest',
         generationConfig: {
           temperature: 0.7,
           maxOutputTokens: 1500,
@@ -366,7 +366,7 @@ export async function translateMessage(message, targetLanguage) {
   try {
     const genAI = new GoogleGenerativeAI(getActiveGeminiKey());
     const model = genAI.getGenerativeModel({
-      model: 'gemini-3.5-flash-lite',
+      model: 'gemini-flash-latest',
       generationConfig: {
         temperature: 0.3,
         maxOutputTokens: 500,
@@ -384,7 +384,7 @@ export async function translateMessage(message, targetLanguage) {
       if (isQuotaError(error) && rotateGeminiKey(error.message)) {
         const retryGenAI = new GoogleGenerativeAI(getActiveGeminiKey());
         const retryModel = retryGenAI.getGenerativeModel({
-          model: 'gemini-3.5-flash-lite',
+          model: 'gemini-flash-latest',
           generationConfig: { temperature: 0.3, maxOutputTokens: 500 }
         });
         result = await retryModel.generateContent(prompt);
