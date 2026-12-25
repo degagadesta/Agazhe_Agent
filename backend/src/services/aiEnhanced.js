@@ -6,16 +6,13 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { functionDeclarations, functionHandlers } from './aiShoppingFunctions.js';
 import { products, categories } from '../data/products.js';
-
-// Get API key dynamically
-function getAPIKey() {
-  return process.env.GEMINI_API_KEY;
-}
-
-function isAPIConfigured() {
-  const key = getAPIKey();
-  return key && key !== 'dummy-key' && key.length > 10;
-}
+import {
+  getActiveGeminiKey,
+  isGeminiConfigured as isAPIConfigured,
+  withGeminiRetry,
+  isQuotaError,
+  rotateGeminiKey,
+} from './geminiKeys.js';
 
 // Detect language from message
 function detectLanguage(message) {
@@ -154,126 +151,127 @@ export async function chatWithFunctions(userMessage, history = [], sessionId = n
   }
 
   try {
-    const genAI = new GoogleGenerativeAI(getAPIKey());
+    return await withGeminiRetry(async (apiKey) => {
+      const genAI = new GoogleGenerativeAI(apiKey);
 
-    // Create model with function declarations
-    const model = genAI.getGenerativeModel({
-      model: 'gemini-1.5-pro-latest',
-      generationConfig: {
-        temperature: 0.7,
-        maxOutputTokens: 1500,
-      },
-      tools: [{ functionDeclarations }],
-      systemInstruction: getSystemInstructions(language)
-    });
+      // Create model with function declarations
+      const model = genAI.getGenerativeModel({
+        model: 'gemini-1.5-pro-latest',
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 1500,
+        },
+        tools: [{ functionDeclarations }],
+        systemInstruction: getSystemInstructions(language)
+      });
 
-    // Prepare chat history
-    const chatHistory = history.map(msg => ({
-      role: msg.role === 'user' ? 'user' : 'model',
-      parts: msg.products && msg.products.length > 0
-        ? [
-          { text: msg.content },
-          { text: `\n[Context: ${msg.products.length} products were shown]` }
-        ]
-        : [{ text: msg.content }]
-    }));
+      // Prepare chat history
+      const chatHistory = history.map(msg => ({
+        role: msg.role === 'user' ? 'user' : 'model',
+        parts: msg.products && msg.products.length > 0
+          ? [
+            { text: msg.content },
+            { text: `\n[Context: ${msg.products.length} products were shown]` }
+          ]
+          : [{ text: msg.content }]
+      }));
 
-    // Start chat session
-    const chat = model.startChat({
-      history: chatHistory
-    });
+      // Start chat session
+      const chat = model.startChat({
+        history: chatHistory
+      });
 
-    console.log('📤 Sending message to Gemini...');
-    let result = await chat.sendMessage(userMessage);
-    let response = result.response;
+      console.log('📤 Sending message to Gemini...');
+      let result = await chat.sendMessage(userMessage);
+      let response = result.response;
 
-    // Handle function calls
-    let functionCallResults = [];
-    let products = [];
-    let cartAction = null;
+      // Handle function calls
+      let functionCallResults = [];
+      let products = [];
+      let cartAction = null;
 
-    while (response.functionCalls()) {
-      const functionCalls = response.functionCalls();
-      console.log('🔧 Function calls requested:', functionCalls.length);
+      while (response.functionCalls()) {
+        const functionCalls = response.functionCalls();
+        console.log('🔧 Function calls requested:', functionCalls.length);
 
-      const functionResponses = [];
+        const functionResponses = [];
 
-      for (const call of functionCalls) {
-        console.log(`  📞 Calling: ${call.name}`, call.args);
+        for (const call of functionCalls) {
+          console.log(`  📞 Calling: ${call.name}`, call.args);
 
-        try {
-          const handler = functionHandlers[call.name];
-          if (!handler) {
-            throw new Error(`Unknown function: ${call.name}`);
-          }
-
-          const functionResult = handler(call.args);
-          functionCallResults.push({ name: call.name, result: functionResult });
-
-          // Extract products from function results
-          if (functionResult.products) {
-            products = [...products, ...functionResult.products];
-          }
-          if (functionResult.recommendations) {
-            products = [...products, ...functionResult.recommendations];
-          }
-          if (functionResult.product) {
-            products = [...products, functionResult.product];
-          }
-
-          // Handle cart actions (need to be executed by route handler)
-          if (functionResult.action === 'add_to_cart') {
-            cartAction = functionResult;
-          }
-          if (functionResult.action === 'get_cart') {
-            cartAction = functionResult;
-          }
-
-          functionResponses.push({
-            functionResponse: {
-              name: call.name,
-              response: functionResult
+          try {
+            const handler = functionHandlers[call.name];
+            if (!handler) {
+              throw new Error(`Unknown function: ${call.name}`);
             }
-          });
 
-          console.log(`  ✅ ${call.name} completed`);
-        } catch (error) {
-          console.error(`  ❌ Error in ${call.name}:`, error.message);
-          functionResponses.push({
-            functionResponse: {
-              name: call.name,
-              response: {
-                success: false,
-                error: error.message
+            const functionResult = handler(call.args);
+            functionCallResults.push({ name: call.name, result: functionResult });
+
+            // Extract products from function results
+            if (functionResult.products) {
+              products = [...products, ...functionResult.products];
+            }
+            if (functionResult.recommendations) {
+              products = [...products, ...functionResult.recommendations];
+            }
+            if (functionResult.product) {
+              products = [...products, functionResult.product];
+            }
+
+            // Handle cart actions (need to be executed by route handler)
+            if (functionResult.action === 'add_to_cart') {
+              cartAction = functionResult;
+            }
+            if (functionResult.action === 'get_cart') {
+              cartAction = functionResult;
+            }
+
+            functionResponses.push({
+              functionResponse: {
+                name: call.name,
+                response: functionResult
               }
-            }
-          });
+            });
+
+            console.log(`  ✅ ${call.name} completed`);
+          } catch (error) {
+            console.error(`  ❌ Error in ${call.name}:`, error.message);
+            functionResponses.push({
+              functionResponse: {
+                name: call.name,
+                response: {
+                  success: false,
+                  error: error.message
+                }
+              }
+            });
+          }
         }
+
+        // Send function responses back to model
+        console.log('📤 Sending function responses to Gemini...');
+        result = await chat.sendMessage(functionResponses);
+        response = result.response;
       }
 
-      // Send function responses back to model
-      console.log('📤 Sending function responses to Gemini...');
-      result = await chat.sendMessage(functionResponses);
-      response = result.response;
-    }
+      // Get final text response
+      const responseText = response.text();
+      console.log('✅ Gemini response received');
 
-    // Get final text response
-    const responseText = response.text();
-    console.log('✅ Gemini response received');
+      // Remove duplicates from products array
+      const uniqueProducts = Array.from(
+        new Map(products.map(p => [p.id, p])).values()
+      );
 
-    // Remove duplicates from products array
-    const uniqueProducts = Array.from(
-      new Map(products.map(p => [p.id, p])).values()
-    );
-
-    return {
-      message: responseText,
-      products: uniqueProducts,
-      language,
-      functionCalls: functionCallResults,
-      cartAction // If present, route handler should execute this
-    };
-
+      return {
+        message: responseText,
+        products: uniqueProducts,
+        language,
+        functionCalls: functionCallResults,
+        cartAction // If present, route handler should execute this
+      };
+    });
   } catch (error) {
     console.error('❌ Gemini API error:', error.message);
 
@@ -320,7 +318,7 @@ export async function translateMessage(message, targetLanguage) {
   }
 
   try {
-    const genAI = new GoogleGenerativeAI(getAPIKey());
+    const genAI = new GoogleGenerativeAI(getActiveGeminiKey());
     const model = genAI.getGenerativeModel({
       model: 'gemini-1.5-flash',
       generationConfig: {
@@ -333,7 +331,21 @@ export async function translateMessage(message, targetLanguage) {
       ? `Translate the following text to Amharic. Only return the translation, no explanations:\n\n${message}`
       : `Translate the following Amharic text to English. Only return the translation, no explanations:\n\n${message}`;
 
-    const result = await model.generateContent(prompt);
+    let result;
+    try {
+      result = await model.generateContent(prompt);
+    } catch (error) {
+      if (isQuotaError(error) && rotateGeminiKey(error.message)) {
+        const retryGenAI = new GoogleGenerativeAI(getActiveGeminiKey());
+        const retryModel = retryGenAI.getGenerativeModel({
+          model: 'gemini-1.5-flash',
+          generationConfig: { temperature: 0.3, maxOutputTokens: 500 }
+        });
+        result = await retryModel.generateContent(prompt);
+      } else {
+        throw error;
+      }
+    }
     return result.response.text();
   } catch (error) {
     console.error('Translation error:', error);
