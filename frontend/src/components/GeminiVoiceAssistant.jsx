@@ -199,27 +199,31 @@ function GeminiVoiceAssistant({
       const response = await fetch('http://localhost:5000/api/gemini/key');
       const { apiKey } = await response.json();
       
-      // Try multiple Live API models
+      // Try multiple Live API models with fallback strategy
       const liveModels = [
         'models/gemini-live-1',
-        'models/gemini-3.8-live',
-        'models/gemini-4-live',
-        'models/gemini-3.8-flash' // Fallback to regular model
+        'models/gemini-2.0-flash-exp',  // Primary: Latest Gemini 2.0 Flash Experimental
+        'models/gemini-3.8-live',        // Fallback 2: Gemini Live 1
+        'models/gemini-4-live'          // Fallback 3: Gemini 4 Live
       ];
       
-      let modelToUse = liveModels[0]; // Start with gemini-live-1
+      let modelToUse = liveModels[0]; // Start with gemini-2.0-flash-exp
+      let modelIndex = 0;
       
-      // Connect to Gemini Live API WebSocket (v1beta for Live models)
-      const ws = new WebSocket(
-        `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${apiKey}`
-      );
-      
-      ws.onopen = () => {
-        console.log('✅ Connected to Gemini Live API WebSocket');
+      const tryConnectWithModel = (model) => {
+        console.log(`🔄 Attempting connection with model: ${model}`);
         
-        // Send setup message with function declarations
-        const systemPrompt = language === 'am' 
-          ? `አንተ የአጋዘ ኤጀንት የኢ-ኮመርስ የግዢ ረዳት ነህ። 
+        // Connect to Gemini Live API WebSocket (v1beta for Live models)
+        const ws = new WebSocket(
+          `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${apiKey}`
+        );
+        
+        ws.onopen = () => {
+          console.log(`✅ Connected to Gemini Live API WebSocket with ${model}`);
+          
+          // Send setup message with function declarations
+          const systemPrompt = language === 'am' 
+            ? `አንተ የአጋዘ ኤጀንት የኢ-ኮመርስ የግዢ ረዳት ነህ። 
 
 የሚገኙ ምርቶች: ስማርትፎኖች፣ ላፕቶፖች፣ ጆሮ ማዳመጫዎች፣ ልብሶች፣ የቤት እቃዎች።
 
@@ -230,7 +234,7 @@ function GeminiVoiceAssistant({
 4. ወደ ጋሪ ለመጨመር የተገኙትን ምርቶች አስታውሳቸው
 
 በአማርኛ መልስ ስጥ። ተግባራዊ እና አጭር ሁን።`
-          : `You are a shopping assistant for Agazhe Agent e-commerce platform.
+            : `You are a shopping assistant for Agazhe Agent e-commerce platform.
 
 Available product categories: Electronics (smartphones, laptops, headphones, TVs), Fashion, Home & Kitchen, Books.
 
@@ -258,259 +262,291 @@ You: [Call add_to_cart(productId=1)] "Samsung Galaxy S24 Ultra (85,000 ETB) has 
 
 User: "Tell me about laptops under 100,000 birr"
 You: [Call search_products(query="laptop", maxPrice=100000)] "I found 2 laptops under 100,000 ETB. Check them out on the main page - there's a Dell XPS available."`;
-        
-        const setupMessage = {
-          setup: {
-            model: modelToUse,
-            
-            // Function declarations for shopping actions
-            tools: [{
-              functionDeclarations: [
-                {
-                  name: "search_products",
-                  description: "Search and filter products in the catalog. Products will be displayed on the main page. Use this for ANY query about finding, showing, listing, or telling about products.",
-                  parameters: {
-                    type: "object",
-                    properties: {
-                      query: { 
-                        type: "string", 
-                        description: "Search query - product name, type, or keyword (e.g., 'smartphone', 'laptop', 'headphone')" 
-                      },
-                      category: { 
-                        type: "string", 
-                        description: "Product category - Electronics, Fashion, Home & Kitchen, Books" 
-                      },
-                      maxPrice: { 
-                        type: "number", 
-                        description: "Maximum price in Ethiopian Birr (ETB)" 
-                      },
-                      minPrice: { 
-                        type: "number", 
-                        description: "Minimum price in Ethiopian Birr (ETB)" 
+          
+          const setupMessage = {
+            setup: {
+              model: model,
+              
+              // Function declarations for shopping actions
+              tools: [{
+                functionDeclarations: [
+                  {
+                    name: "search_products",
+                    description: "Search and filter products in the catalog. Products will be displayed on the main page. Use this for ANY query about finding, showing, listing, or telling about products.",
+                    parameters: {
+                      type: "object",
+                      properties: {
+                        query: { 
+                          type: "string", 
+                          description: "Search query - product name, type, or keyword (e.g., 'smartphone', 'laptop', 'headphone')" 
+                        },
+                        category: { 
+                          type: "string", 
+                          description: "Product category - Electronics, Fashion, Home & Kitchen, Books" 
+                        },
+                        maxPrice: { 
+                          type: "number", 
+                          description: "Maximum price in Ethiopian Birr (ETB)" 
+                        },
+                        minPrice: { 
+                          type: "number", 
+                          description: "Minimum price in Ethiopian Birr (ETB)" 
+                        }
                       }
                     }
-                  }
-                },
-                {
-                  name: "add_to_cart",
-                  description: "Add a product to the shopping cart. Use product ID from search results.",
-                  parameters: {
-                    type: "object",
-                    properties: {
-                      productId: { 
-                        type: "integer", 
-                        description: "Product ID to add to cart" 
+                  },
+                  {
+                    name: "add_to_cart",
+                    description: "Add a product to the shopping cart. Use product ID from search results.",
+                    parameters: {
+                      type: "object",
+                      properties: {
+                        productId: { 
+                          type: "integer", 
+                          description: "Product ID to add to cart" 
+                        },
+                        quantity: { 
+                          type: "integer", 
+                          description: "Quantity to add (default: 1)" 
+                        }
                       },
-                      quantity: { 
-                        type: "integer", 
-                        description: "Quantity to add (default: 1)" 
-                      }
-                    },
-                    required: ["productId"]
+                      required: ["productId"]
+                    }
+                  },
+                  {
+                    name: "get_cart",
+                    description: "Get current shopping cart contents and total",
+                    parameters: {
+                      type: "object",
+                      properties: {}
+                    }
+                  },
+                  {
+                    name: "remove_from_cart",
+                    description: "Remove an item from the shopping cart",
+                    parameters: {
+                      type: "object",
+                      properties: {
+                        productId: { 
+                          type: "integer", 
+                          description: "Product ID to remove" 
+                        }
+                      },
+                      required: ["productId"]
+                    }
+                  },
+                  {
+                    name: "compare_products",
+                    description: "Compare specifications and prices of multiple products",
+                    parameters: {
+                      type: "object",
+                      properties: {
+                        productIds: { 
+                          type: "array", 
+                          items: { type: "integer" },
+                          description: "Array of product IDs to compare"
+                        }
+                      },
+                      required: ["productIds"]
+                    }
+                  },
+                  {
+                    name: "show_all_products",
+                    description: "Display all available products on the main page",
+                    parameters: {
+                      type: "object",
+                      properties: {}
+                    }
                   }
-                },
-                {
-                  name: "get_cart",
-                  description: "Get current shopping cart contents and total",
-                  parameters: {
-                    type: "object",
-                    properties: {}
-                  }
-                },
-                {
-                  name: "remove_from_cart",
-                  description: "Remove an item from the shopping cart",
-                  parameters: {
-                    type: "object",
-                    properties: {
-                      productId: { 
-                        type: "integer", 
-                        description: "Product ID to remove" 
-                      }
-                    },
-                    required: ["productId"]
-                  }
-                },
-                {
-                  name: "compare_products",
-                  description: "Compare specifications and prices of multiple products",
-                  parameters: {
-                    type: "object",
-                    properties: {
-                      productIds: { 
-                        type: "array", 
-                        items: { type: "integer" },
-                        description: "Array of product IDs to compare"
-                      }
-                    },
-                    required: ["productIds"]
-                  }
-                },
-                {
-                  name: "show_all_products",
-                  description: "Display all available products on the main page",
-                  parameters: {
-                    type: "object",
-                    properties: {}
-                  }
-                }
-              ]
-            }],
-            
-            generationConfig: {
-              responseModalities: 'audio',
-              speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: {
-                    voiceName: 'Aoede' // Female voice
+                ]
+              }],
+              
+              generationConfig: {
+                responseModalities: 'audio',
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: {
+                      voiceName: 'Aoede' // Female voice
+                    }
                   }
                 }
+              },
+              systemInstruction: {
+                parts: [{ text: systemPrompt }]
               }
-            },
-            systemInstruction: {
-              parts: [{ text: systemPrompt }]
+            }
+          };
+          
+          console.log('📤 Sending setup:', setupMessage);
+          ws.send(JSON.stringify(setupMessage));
+          
+          setStatus('Sent setup request...');
+        };
+        
+        ws.onmessage = async (event) => {
+          // Handle both text and binary messages
+          let response;
+          
+          if (event.data instanceof Blob) {
+            // Binary data - convert to text
+            const text = await event.data.text();
+            console.log('📥 Received Blob, converted to text:', text);
+            try {
+              response = JSON.parse(text);
+            } catch (e) {
+              console.error('❌ Failed to parse Blob as JSON:', e);
+              return;
+            }
+          } else {
+            // Text data
+            try {
+              response = JSON.parse(event.data);
+              console.log('📥 Received from Gemini:', response);
+            } catch (e) {
+              console.error('❌ Failed to parse message:', e, event.data);
+              return;
+            }
+          }
+          
+          // Handle error responses with model fallback
+          if (response.error) {
+            console.error('❌ Gemini error:', response.error);
+            
+            // Check for rate limit or quota errors
+            const errorMsg = response.error.message || '';
+            const isRateLimit = errorMsg.includes('quota') || 
+                                errorMsg.includes('rate') || 
+                                errorMsg.includes('limit') ||
+                                errorMsg.includes('RESOURCE_EXHAUSTED');
+            
+            if (isRateLimit && modelIndex < liveModels.length - 1) {
+              // Try next model in fallback list
+              modelIndex++;
+              const nextModel = liveModels[modelIndex];
+              console.log(`⚠️ Rate limit hit on ${model}, switching to ${nextModel}...`);
+              
+              setStatus(`Switching to ${nextModel}...`);
+              ws.close();
+              
+              // Try with next model
+              setTimeout(() => tryConnectWithModel(nextModel), 1000);
+              return;
+            }
+            
+            setStatus(`Error: ${errorMsg.substring(0, 50)}...`);
+            setIsConnected(false);
+            
+            // Show error in transcript
+            setTranscript(prev => [...prev, { 
+              role: 'assistant', 
+              text: `⚠️ ${isRateLimit ? 'Rate limit reached. ' : ''}Connection error: ${errorMsg}${isRateLimit && modelIndex >= liveModels.length - 1 ? ' All models exhausted.' : ''}`
+            }]);
+            return;
+          }
+          
+          if (response.setupComplete) {
+            console.log(`✅ Setup complete with ${model}`);
+            setIsConnected(true);
+            setStatus(`Ready (${model})`);
+            
+            // Add welcome message
+            const welcomeMsg = language === 'am' 
+              ? 'ሰላም! ምርቶችን ለመፈለግ ወይም ወደ ጋሪ ለመጨመር ንገረኝ።' 
+              : 'Hello! Tell me what products you\'re looking for or ask me to add items to your cart.';
+            setTranscript(prev => [...prev, { role: 'assistant', text: welcomeMsg }]);
+          }
+          
+          // Handle function/tool calls
+          if (response.toolCall) {
+            console.log('🔧 Tool call received:', response.toolCall);
+            const functionCalls = response.toolCall.functionCalls || [];
+            
+            for (const call of functionCalls) {
+              // Execute the function
+              const result = await executeFunctionCall(call);
+              
+              console.log('✅ Function result:', result);
+              
+              // Send result back to Gemini
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({
+                  toolResponse: {
+                    functionResponses: [{
+                      id: call.id,
+                      name: call.name,
+                      response: result
+                    }]
+                  }
+                }));
+              }
+              
+              // Show action in transcript
+              let actionText = '';
+              if (call.name === 'search_products') {
+                actionText = `🔍 Searching for products...`;
+              } else if (call.name === 'add_to_cart') {
+                actionText = `🛒 Adding to cart...`;
+              } else if (call.name === 'get_cart') {
+                actionText = `📦 Checking cart...`;
+              } else {
+                actionText = `⚙️ ${call.name}...`;
+              }
+              
+              setTranscript(prev => [...prev, {
+                role: 'system',
+                text: actionText,
+                action: true
+              }]);
+            }
+          }
+          
+          if (response.serverContent) {
+            console.log('🎧 Received server content:', response.serverContent);
+            const parts = response.serverContent.modelTurn?.parts || [];
+            
+            for (const part of parts) {
+              // Handle audio response
+              if (part.inlineData && part.inlineData.mimeType.startsWith('audio/pcm')) {
+                console.log('🔊 Received audio chunk');
+                const audioData = part.inlineData.data;
+                await playAudioChunk(audioData);
+              }
+              
+              // Handle text response (for transcript)
+              if (part.text) {
+                console.log('📝 Received text:', part.text);
+                setTranscript(prev => [...prev, { role: 'assistant', text: part.text }]);
+              }
             }
           }
         };
         
-        console.log('📤 Sending setup:', setupMessage);
-        ws.send(JSON.stringify(setupMessage));
-        
-        setStatus('Sent setup request...');
-      };
-      
-      ws.onmessage = async (event) => {
-        // Handle both text and binary messages
-        let response;
-        
-        if (event.data instanceof Blob) {
-          // Binary data - convert to text
-          const text = await event.data.text();
-          console.log('📥 Received Blob, converted to text:', text);
-          try {
-            response = JSON.parse(text);
-          } catch (e) {
-            console.error('❌ Failed to parse Blob as JSON:', e);
-            return;
+        ws.onerror = (error) => {
+          console.error('❌ WebSocket error:', error);
+          setStatus('Connection error');
+          
+          // Try fallback model if available
+          if (modelIndex < liveModels.length - 1) {
+            modelIndex++;
+            const nextModel = liveModels[modelIndex];
+            console.log(`⚠️ Connection error, trying ${nextModel}...`);
+            setTimeout(() => tryConnectWithModel(nextModel), 1000);
           }
-        } else {
-          // Text data
-          try {
-            response = JSON.parse(event.data);
-            console.log('📥 Received from Gemini:', response);
-          } catch (e) {
-            console.error('❌ Failed to parse message:', e, event.data);
-            return;
-          }
-        }
+        };
         
-        // Handle error responses
-        if (response.error) {
-          console.error('❌ Gemini error:', response.error);
-          setStatus(`Error: ${response.error.message || 'Unknown error'}`);
+        ws.onclose = () => {
+          console.log(`🔌 Disconnected from Gemini (${model})`);
           setIsConnected(false);
-          
-          // Show error in transcript
-          setTranscript(prev => [...prev, { 
-            role: 'assistant', 
-            text: `⚠️ Connection error: ${response.error.message}. Your API key may not support Live API models.`
-          }]);
-          return;
-        }
-        
-        if (response.setupComplete) {
-          console.log('✅ Setup complete');
-          setIsConnected(true);
-          setStatus('Ready to listen');
-          
-          // Add welcome message
-          const welcomeMsg = language === 'am' 
-            ? 'ሰላም! ምርቶችን ለመፈለግ ወይም ወደ ጋሪ ለመጨመር ንገረኝ።' 
-            : 'Hello! Tell me what products you\'re looking for or ask me to add items to your cart.';
-          setTranscript(prev => [...prev, { role: 'assistant', text: welcomeMsg }]);
-        }
-        
-        // Handle function/tool calls
-        if (response.toolCall) {
-          console.log('🔧 Tool call received:', response.toolCall);
-          const functionCalls = response.toolCall.functionCalls || [];
-          
-          for (const call of functionCalls) {
-            // Execute the function
-            const result = await executeFunctionCall(call);
-            
-            console.log('✅ Function result:', result);
-            
-            // Send result back to Gemini
-            if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-              wsRef.current.send(JSON.stringify({
-                toolResponse: {
-                  functionResponses: [{
-                    id: call.id,
-                    name: call.name,
-                    response: result
-                  }]
-                }
-              }));
-            }
-            
-            // Show action in transcript
-            let actionText = '';
-            if (call.name === 'search_products') {
-              actionText = `🔍 Searching for products...`;
-            } else if (call.name === 'add_to_cart') {
-              actionText = `🛒 Adding to cart...`;
-            } else if (call.name === 'get_cart') {
-              actionText = `📦 Checking cart...`;
-            } else {
-              actionText = `⚙️ ${call.name}...`;
-            }
-            
-            setTranscript(prev => [...prev, {
-              role: 'system',
-              text: actionText,
-              action: true
-            }]);
+          if (wsRef.current === ws) {
+            setStatus('Disconnected');
           }
-        }
+        };
         
-        if (response.serverContent) {
-          console.log('🎧 Received server content:', response.serverContent);
-          const parts = response.serverContent.modelTurn?.parts || [];
-          
-          for (const part of parts) {
-            // Handle audio response
-            if (part.inlineData && part.inlineData.mimeType.startsWith('audio/pcm')) {
-              console.log('🔊 Received audio chunk');
-              const audioData = part.inlineData.data;
-              await playAudioChunk(audioData);
-            }
-            
-            // Handle text response (for transcript)
-            if (part.text) {
-              console.log('📝 Received text:', part.text);
-              setTranscript(prev => [...prev, { role: 'assistant', text: part.text }]);
-            }
-          }
-        }
-        
-        if (response.toolCall) {
-          console.log('Tool call received:', response.toolCall);
-        }
+        wsRef.current = ws;
       };
       
-      ws.onerror = (error) => {
-        console.error('❌ WebSocket error:', error);
-        setStatus('Connection error');
-      };
-      
-      ws.onclose = () => {
-        console.log('🔌 Disconnected from Gemini');
-        setIsConnected(false);
-        setStatus('Disconnected');
-      };
-      
-      wsRef.current = ws;
+      // Start connection with first model
+      tryConnectWithModel(modelToUse);
       
     } catch (error) {
       console.error('❌ Connection failed:', error);
