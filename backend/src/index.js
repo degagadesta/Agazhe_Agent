@@ -1,9 +1,6 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
-
-// Load environment variables FIRST before any other imports
-dotenv.config();
 
 // Debug: Check if API key is loaded
 console.log('\n🔑 Environment Variables Loaded:');
