@@ -1,22 +1,9 @@
 import { useState } from 'react';
-import { Bot, MessageSquare, Mic, X } from 'lucide-react';
+import { Bot } from 'lucide-react';
 import FloatingChat from './FloatingChat';
-import GeminiVoiceAssistant from './GeminiVoiceAssistant';
 
-function FloatingAssistant({ onNavigate, onAddToCart, onViewProduct, onRemoveFromCart, onFilterProducts, sessionId }) {
-  const [showMenu, setShowMenu] = useState(false);
+function FloatingAssistant({ onNavigate, onAddToCart, onViewProduct, onRemoveFromCart, onUpdateQuantity, onFilterProducts, sessionId }) {
   const [showChat, setShowChat] = useState(false);
-  const [showVoice, setShowVoice] = useState(false);
-
-  const handleChatClick = () => {
-    setShowMenu(false);
-    setShowChat(true);
-  };
-
-  const handleVoiceClick = () => {
-    setShowMenu(false);
-    setShowVoice(true);
-  };
 
   const handleViewProduct = (productIdOrProduct) => {
     if (onViewProduct) {
@@ -27,16 +14,38 @@ function FloatingAssistant({ onNavigate, onAddToCart, onViewProduct, onRemoveFro
     }
   };
 
-  const handleAddToCartFromChat = (productId, quantity) => {
-    if (onAddToCart) onAddToCart(productId, quantity);
+
+  const handleAddToCartFromChat = (productIdOrProduct, quantity = 1) => {
+    if (onAddToCart) {
+      // Handle both cases: direct productId (from voice) or product object (from chat)
+      const productId = typeof productIdOrProduct === 'object' ? productIdOrProduct.id : productIdOrProduct;
+      console.log('🛒 FloatingAssistant: Adding to cart:', productId, quantity);
+      onAddToCart(productId, quantity);
+    }
   };
 
   return (
     <>
-      {!showChat && !showVoice && (
+
+      {/* Chat / Voice window */}
+      {showChat && (
+        <FloatingChat
+          onClose={() => setShowChat(false)}
+          onViewProduct={handleViewProduct}
+          onAddToCart={handleAddToCartFromChat}
+          onRemoveFromCart={onRemoveFromCart}
+          onUpdateQuantity={onUpdateQuantity}
+          onFilterProducts={onFilterProducts}
+          onNavigate={onNavigate}
+        />
+      )}
+
+      {/* Floating Button — opens chat directly on click */}
+      {!showChat && (
         <button
-          onClick={() => setShowMenu(!showMenu)}
-          className="fixed bottom-6 right-6 w-16 h-16 bg-gradient-to-br from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white rounded-full shadow-2xl flex items-center justify-center z-50 transition-all duration-300 hover:scale-110 group"
+          onClick={() => setShowChat(true)}
+          className="fixed bottom-6 right-6 z-50 group"
+
         >
           {showMenu ? <X className="w-7 h-7" /> : <Bot className="w-7 h-7 group-hover:animate-bounce" />}
         </button>
