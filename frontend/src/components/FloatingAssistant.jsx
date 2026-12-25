@@ -10,6 +10,7 @@ function FloatingAssistant({
   onUpdateQuantity,
   onFilterProducts,
   onOrderComplete,
+  onCheckoutSessionUpdate,
   cart,
   sessionId
 }) {
@@ -44,6 +45,7 @@ function FloatingAssistant({
           onUpdateQuantity={onUpdateQuantity}
           onFilterProducts={onFilterProducts}
           onOrderComplete={onOrderComplete}
+          onCheckoutSessionUpdate={onCheckoutSessionUpdate}
           cart={cart}
         />
       )}

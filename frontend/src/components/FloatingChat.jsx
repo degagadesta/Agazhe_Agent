@@ -17,6 +17,7 @@ function FloatingChat({
   onFilterProducts,
   onNavigate,
   onOrderComplete,
+  onCheckoutSessionUpdate,
   cart
 }) {
   // Debug: Log props on mount
@@ -80,11 +81,7 @@ function FloatingChat({
       // Handle checkout result — order placed successfully
       if (response.checkoutResult?.action === 'order_complete') {
         const order = response.checkoutResult.order;
-        // Clear cart and show confirmation
-        if (onOrderComplete) {
-          onOrderComplete(order);
-        }
-        // Navigate to show order confirmation in chat
+        if (onOrderComplete) onOrderComplete(order);
         setMessages(prev => [...prev, {
           role: 'assistant',
           content: response.message,
@@ -96,9 +93,11 @@ function FloatingChat({
         return;
       }
 
-      // Show cart notification if cart was updated
-      if (response.cart) {
-        console.log('Cart updated:', response.cart);
+      // Navigate to checkout page when AI starts collecting checkout info
+      if (response.checkoutSession && response.checkoutSession.step !== 'idle') {
+        if (onNavigate) onNavigate('checkout');
+        // Pass collected info to parent so Checkout form can be pre-filled
+        if (onCheckoutSessionUpdate) onCheckoutSessionUpdate(response.checkoutSession);
       }
 
       setMessages(prev => [...prev, {
@@ -312,7 +311,7 @@ function FloatingChat({
                       <div className="w-2.5 h-2.5 bg-jiji-green rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
                     </div>
                   </div>
-                </div>
+t                </div>
               </div>
             )}
             <div ref={messagesEndRef} />

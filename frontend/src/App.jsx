@@ -129,6 +129,17 @@ function App() {
   };
 
   const [lastOrder, setLastOrder] = useState(null);
+  const [checkoutPrefill, setCheckoutPrefill] = useState(null);
+
+  const handleCheckoutSessionUpdate = (session) => {
+    // Map AI checkout session into the prefill shape Checkout.jsx expects
+    setCheckoutPrefill({
+      customerName: session.customerName || '',
+      customerPhone: session.customerPhone || '',
+      customerEmail: session.customerEmail || '',
+      deliveryAddress: session.deliveryAddress || { region: 'Addis Ababa', area: '', street: '', instructions: '' }
+    });
+  };
 
   const handleBackFromCheckout = () => {
     navigate('home');
@@ -230,6 +241,7 @@ function App() {
             cart={cart}
             onBack={handleBackFromCheckout}
             onOrderComplete={handleOrderComplete}
+            prefill={checkoutPrefill}
           />
         </div>
       )}
@@ -442,6 +454,7 @@ function App() {
         onViewProduct={handleViewProductDetail}
         onFilterProducts={handleFilterProducts}
         onOrderComplete={handleOrderComplete}
+        onCheckoutSessionUpdate={handleCheckoutSessionUpdate}
         cart={cart}
       />
     </div>

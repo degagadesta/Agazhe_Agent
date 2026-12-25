@@ -1,16 +1,30 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { User, Phone, MapPin, Home, MessageSquare } from 'lucide-react';
 
-function CheckoutForm({ onSubmit, isSubmitting }) {
+function CheckoutForm({ onSubmit, isSubmitting, prefill }) {
   const [formData, setFormData] = useState({
-    customerName: '',
-    customerPhone: '',
-    customerEmail: '',
-    region: 'Addis Ababa',
-    area: '',
-    street: '',
-    instructions: ''
+    customerName: prefill?.customerName || '',
+    customerPhone: prefill?.customerPhone || '',
+    customerEmail: prefill?.customerEmail || '',
+    region: prefill?.deliveryAddress?.region || 'Addis Ababa',
+    area: prefill?.deliveryAddress?.area || '',
+    street: prefill?.deliveryAddress?.street || '',
+    instructions: prefill?.deliveryAddress?.instructions || ''
   });
+
+  // Update form if prefill changes (AI collects more fields while form is open)
+  useEffect(() => {
+    if (!prefill) return;
+    setFormData(prev => ({
+      customerName: prefill.customerName || prev.customerName,
+      customerPhone: prefill.customerPhone || prev.customerPhone,
+      customerEmail: prefill.customerEmail || prev.customerEmail,
+      region: prefill.deliveryAddress?.region || prev.region,
+      area: prefill.deliveryAddress?.area || prev.area,
+      street: prefill.deliveryAddress?.street || prev.street,
+      instructions: prefill.deliveryAddress?.instructions || prev.instructions
+    }));
+  }, [prefill]);
 
   const [errors, setErrors] = useState({});
 
@@ -91,6 +105,15 @@ function CheckoutForm({ onSubmit, isSubmitting }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {/* AI pre-fill banner */}
+      {prefill?.customerName && (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-3 flex items-center gap-2">
+          <span className="text-green-600 text-lg">🤖</span>
+          <p className="text-sm text-green-800">
+            Your details were filled in by the AI assistant. Please review and confirm.
+          </p>
+        </div>
+      )}
       {/* Personal Information */}
       <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100">
         <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
