@@ -56,6 +56,14 @@ function VoicePanel({
   const isPlayingRef = useRef(false);
   const transcriptEndRef = useRef(null);
 
+  // Local checkout session — holds collected fields in the voice panel itself
+  const checkoutDataRef = useRef({
+    customerName: '',
+    customerPhone: '',
+    customerEmail: '',
+    deliveryAddress: { region: 'Addis Ababa', area: '', street: '', instructions: '' }
+  });
+
   // Execute function calls from Gemini
   const executeFunctionCall = async (functionCall) => {
     const { name, args } = functionCall;
@@ -222,6 +230,13 @@ function VoicePanel({
           if (!currentCart.items || currentCart.items.length === 0) {
             return { success: false, canCheckout: false, message: 'Cart is empty. Please add products first.' };
           }
+          // Reset local checkout data
+          checkoutDataRef.current = {
+            customerName: '',
+            customerPhone: '',
+            customerEmail: '',
+            deliveryAddress: { region: 'Addis Ababa', area: '', street: '', instructions: '' }
+          };
           const subtotal = currentCart.items.reduce((s, i) => s + i.price * i.quantity, 0);
           const total = subtotal + 500;
           const summary = currentCart.items.map(i => `${i.name} x${i.quantity} — ${(i.price * i.quantity).toLocaleString()} ETB`).join(', ');
@@ -229,41 +244,87 @@ function VoicePanel({
         }
 
         case 'save_customer_info': {
-          // Post to backend chat endpoint to save in checkout session
-          const saveRes = await fetch(`${API_BASE}/chat/message`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              message: `__save_field__ ${args.field}=${args.value}`,
-              sessionId,
-              cart: cartRef.current
-            })
-          });
-          return { success: true, field: args.field, value: args.value };
+          // Save field directly into local ref — no backend call needed
+          const { field, value } = args;
+          const data = checkoutDataRef.current;
+          if (field === 'customerName') data.customerName = value;
+          else if (field === 'customerPhone') data.customerPhone = value;
+          else if (field === 'customerEmail') data.customerEmail = value;
+          else if (field === 'region') data.deliveryAddress.region = value;
+          else if (field === 'area') data.deliveryAddress.area = value;
+          else if (field === 'street') data.deliveryAddress.street = value;
+          else if (field === 'instructions') data.deliveryAddress.instructions = value;
+          console.log('💾 Checkout data so far:', checkoutDataRef.current);
+          return { success: true, field, savedValue: value };
         }
 
         case 'confirm_and_place_order': {
           const currentCart = cartRef.current || { items: [] };
-          const orderRes = await fetch(`${API_BASE}/chat/message`, {
+          const data = checkoutDataRef.current;
+
+          if (!data.customerName || !data.customerPhone || !data.deliveryAddress.area || !data.deliveryAddress.street) {
+            const missing = [
+              !data.customerName && 'name',
+              !data.customerPhone && 'phone number',
+              !data.deliveryAddress.area && 'area',
+              !data.deliveryAddress.street && 'street address'
+            ].filter(Boolean);
+            return { success: false, error: `Missing required info: ${missing.join(', ')}` };
+          }
+
+          if (!currentCart.items || currentCart.items.length === 0) {
+            return { success: false, error: 'Cart is empty.' };
+          }
+
+          const orderPayload = {
+            customerName: data.customerName,
+            customerPhone: data.customerPhone,
+            customerEmail: data.customerEmail || '',
+            deliveryAddress: data.deliveryAddress,
+            items: currentCart.items.map(i => ({ productId: i.productId, quantity: i.quantity })),
+            paymentMethod: 'COD',
+            deliveryFee: 500
+          };
+
+          console.log('📦 Placing order:', orderPayload);
+
+          const orderRes = await fetch(`${API_BASE}/orders`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              message: '__confirm_order__',
-              sessionId,
-              cart: currentCart
-            })
+            body: JSON.stringify(orderPayload)
           });
+
           const orderData = await orderRes.json();
-          if (orderData.checkoutResult?.action === 'order_complete') {
-            const cb = onOrderCompleteRef.current;
-            if (cb) cb(orderData.checkoutResult.order);
-            return { success: true, orderPlaced: true, ...orderData.checkoutResult };
+          console.log('📦 Order response:', orderData);
+
+          if (!orderRes.ok || !orderData.order) {
+            return { success: false, error: orderData.error || 'Failed to place order.' };
           }
-          return { success: false, error: 'Order could not be placed' };
+
+          // Clear local checkout data
+          checkoutDataRef.current = {
+            customerName: '', customerPhone: '', customerEmail: '',
+            deliveryAddress: { region: 'Addis Ababa', area: '', street: '', instructions: '' }
+          };
+
+          // Notify App to clear cart
+          const cb = onOrderCompleteRef.current;
+          if (cb) cb(orderData.order);
+
+          return {
+            success: true,
+            orderPlaced: true,
+            orderReference: orderData.order.orderReference,
+            total: orderData.order.total,
+            paymentMethod: 'Cash on Delivery'
+          };
         }
 
         case 'cancel_checkout':
-          await fetch(`${API_BASE}/chat/checkout/${sessionId}`, { method: 'DELETE' });
+          checkoutDataRef.current = {
+            customerName: '', customerPhone: '', customerEmail: '',
+            deliveryAddress: { region: 'Addis Ababa', area: '', street: '', instructions: '' }
+          };
           return { success: true, cancelled: true };
 
         case 'track_my_order': {
