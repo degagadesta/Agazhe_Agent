@@ -159,7 +159,7 @@ function FloatingChat({
           <div>
             <div className="flex items-center space-x-1.5">
               <h3 className="font-semibold tracking-wide">
-                {mode === 'voice' ? 'Voice Assistant' : 'አጋዥ AI Assistant'}
+                {mode === 'voice' ? 'አጋዥ Voice Assistant' : 'አጋዥ AI Assistant'}
               </h3>
               <Sparkles className="w-3.5 h-3.5 text-yellow-200 animate-pulse" />
             </div>
