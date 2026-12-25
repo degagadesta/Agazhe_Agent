@@ -123,5 +123,45 @@
     "cancelReason": "",
     "createdAt": "2026-12-25T12:27:45.986Z",
     "updatedAt": "2026-12-25T12:27:45.986Z"
+  },
+  {
+    "id": 4,
+    "orderReference": "ORD-20261225-762",
+    "customerName": "አሜን",
+    "customerPhone": "+251911121314",
+    "customerEmail": "",
+    "deliveryAddress": {
+      "region": "አዲስ አበባ",
+      "city": "አዲስ አበባ",
+      "area": "ቦሌ",
+      "street": "ሳንሱዚ መንገድ",
+      "instructions": ""
+    },
+    "items": [
+      {
+        "productId": 1,
+        "productName": "Apple iPhone 18 Pro Max",
+        "unitPrice": 290000,
+        "quantity": 1,
+        "subtotal": 290000
+      }
+    ],
+    "subtotal": 290000,
+    "deliveryFee": 500,
+    "total": 290500,
+    "paymentMethod": "COD",
+    "paymentStatus": "UNPAID",
+    "orderStatus": "PENDING",
+    "statusHistory": [
+      {
+        "status": "PENDING",
+        "timestamp": "2026-12-25T14:34:09.602Z",
+        "note": "Order placed"
+      }
+    ],
+    "notes": "",
+    "cancelReason": "",
+    "createdAt": "2026-12-25T14:34:09.606Z",
+    "updatedAt": "2026-12-25T14:34:09.606Z"
   }
 ]
