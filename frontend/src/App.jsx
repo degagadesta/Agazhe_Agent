@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import ProductGrid from './components/ProductGrid';
 import Cart from './components/Cart';
 import Header from './components/Header';
 import FloatingAssistant from './components/FloatingAssistant';
 import { mockProducts } from './data/mockData';
+import { shuffleArray } from './utils/uuid';
 
 function App() {
   const [cart, setCart] = useState({ items: [], total: 0, subtotal: 0, tax: 0 });
@@ -14,6 +15,9 @@ function App() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [filteredProductsList, setFilteredProductsList] = useState(mockProducts);
   const [filterLabel, setFilterLabel] = useState('');
+
+  // Shuffled once per page load — keeps display order random without touching data
+  const shuffledProducts = useMemo(() => shuffleArray(mockProducts), []);
   const [sessionId] = useState(() => {
     const stored = localStorage.getItem('agazhe_session_id');
     if (stored) return stored;
@@ -151,7 +155,7 @@ function App() {
       return filteredProductsList;
     }
 
-    let filtered = mockProducts;
+    let filtered = shuffledProducts;
 
     if (selectedCategory !== 'All') {
       filtered = filtered.filter(p => p.category === selectedCategory);
@@ -191,7 +195,7 @@ function App() {
                 <div>
                   <h2 className="text-2xl font-bold mb-4 text-gray-800">Featured Products</h2>
                   <ProductGrid
-                    products={mockProducts.slice(0, 6)}
+                    products={shuffledProducts.slice(0, 6)}
                     onAddToCart={handleAddToCart}
                     onViewDetail={handleViewProductDetail}
                   />
