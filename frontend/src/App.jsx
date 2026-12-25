@@ -25,8 +25,13 @@ function App() {
   const TAX_RATE = 0.15; // 15% tax
 
   const handleAddToCart = (productId, quantity = 1) => {
+    console.log('🛒 App.jsx handleAddToCart called:', productId, quantity);
     const product = mockProducts.find(p => p.id === productId);
-    if (!product) return;
+    if (!product) {
+      console.log('❌ Product not found:', productId);
+      return;
+    }
+    console.log('✅ Product found:', product.name);
 
     setCart(prevCart => {
       const existingItem = prevCart.items.find(item => item.productId === productId);
@@ -342,6 +347,7 @@ function App() {
         onNavigate={setView}
         onAddToCart={handleAddToCart}
         onRemoveFromCart={handleRemoveFromCart}
+        onUpdateQuantity={handleUpdateQuantity}
         onViewProduct={handleViewProductDetail}
         onFilterProducts={handleFilterProducts}
         sessionId={sessionId}
