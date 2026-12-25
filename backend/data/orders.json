@@ -1,0 +1,87 @@
+[
+  {
+    "id": 1,
+    "orderReference": "ORD-20261225-106",
+    "customerName": "Abebe Kebede",
+    "customerPhone": "+251912345678",
+    "customerEmail": "abebe@example.com",
+    "deliveryAddress": {
+      "region": "Addis Ababa",
+      "city": "Addis Ababa",
+      "area": "Bole",
+      "street": "Near Atlas Hotel",
+      "instructions": "Call when arriving"
+    },
+    "items": [
+      {
+        "productId": 1,
+        "productName": "Apple iPhone 18 Pro Max",
+        "unitPrice": 290000,
+        "quantity": 1,
+        "subtotal": 290000
+      }
+    ],
+    "subtotal": 290000,
+    "deliveryFee": 500,
+    "total": 290500,
+    "paymentMethod": "COD",
+    "paymentStatus": "UNPAID",
+    "orderStatus": "PENDING",
+    "statusHistory": [
+      {
+        "status": "PENDING",
+        "timestamp": "2026-12-25T10:12:02.357Z",
+        "note": "Order placed"
+      }
+    ],
+    "notes": "",
+    "cancelReason": "",
+    "createdAt": "2026-12-25T10:12:02.357Z",
+    "updatedAt": "2026-12-25T10:12:02.357Z"
+  },
+  {
+    "id": 2,
+    "orderReference": "ORD-20261225-157",
+    "customerName": "Amen Teshome",
+    "customerPhone": "+251961623812",
+    "customerEmail": "amenteshomereg@gmail.com",
+    "deliveryAddress": {
+      "region": "Addis Ababa",
+      "city": "Addis Ababa",
+      "area": "burayu",
+      "street": "Burayu",
+      "instructions": ""
+    },
+    "items": [
+      {
+        "productId": 3,
+        "productName": "Apple iPhone 17 Pro Max",
+        "unitPrice": 190000,
+        "quantity": 1,
+        "subtotal": 190000
+      }
+    ],
+    "subtotal": 190000,
+    "deliveryFee": 500,
+    "total": 190500,
+    "paymentMethod": "COD",
+    "paymentStatus": "UNPAID",
+    "orderStatus": "SHIPPED",
+    "statusHistory": [
+      {
+        "status": "PENDING",
+        "timestamp": "2026-12-25T11:08:22.916Z",
+        "note": "Order placed"
+      },
+      {
+        "status": "SHIPPED",
+        "timestamp": "2026-12-25T11:09:33.049Z",
+        "note": "Status changed to SHIPPED"
+      }
+    ],
+    "notes": "",
+    "cancelReason": "",
+    "createdAt": "2026-12-25T11:08:22.917Z",
+    "updatedAt": "2026-12-25T11:09:33.051Z"
+  }
+]

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ShoppingCart, Bot, Search, Menu, X, Home, Grid } from 'lucide-react';
+import { ShoppingCart, Bot, Search, Menu, X, Home, Grid, Settings } from 'lucide-react';
 
 function Header({ cartItemCount, onCartClick, onSearch, onNavigate }) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -62,6 +62,28 @@ function Header({ cartItemCount, onCartClick, onSearch, onNavigate }) {
             >
               <Grid className="w-4 h-4" />
               All Products
+            </button>
+            <button
+              onClick={() => handleNav('trackOrder')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+                activeNav === 'trackOrder'
+                  ? 'bg-white/20 text-white'
+                  : 'text-white/80 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              <Search className="w-4 h-4" />
+              Track Order
+            </button>
+            <button
+              onClick={() => handleNav('admin')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+                activeNav === 'admin'
+                  ? 'bg-white/20 text-white'
+                  : 'text-white/80 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              <Settings className="w-4 h-4" />
+              Admin
             </button>
           </nav>
 
@@ -165,6 +187,24 @@ function Header({ cartItemCount, onCartClick, onSearch, onNavigate }) {
               >
                 <Grid className="w-4 h-4" />
                 All Products
+              </button>
+              <button
+                onClick={() => handleNav('trackOrder')}
+                className={`flex items-center gap-2 w-full px-3 py-2.5 rounded-lg text-sm font-medium transition ${
+                  activeNav === 'trackOrder' ? 'bg-white/20 text-white' : 'text-white/80 hover:bg-white/10'
+                }`}
+              >
+                <Search className="w-4 h-4" />
+                Track Order
+              </button>
+              <button
+                onClick={() => handleNav('admin')}
+                className={`flex items-center gap-2 w-full px-3 py-2.5 rounded-lg text-sm font-medium transition ${
+                  activeNav === 'admin' ? 'bg-white/20 text-white' : 'text-white/80 hover:bg-white/10'
+                }`}
+              >
+                <Settings className="w-4 h-4" />
+                Admin
               </button>
             </div>
           </div>
