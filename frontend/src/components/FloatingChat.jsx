@@ -15,7 +15,10 @@ function FloatingChat({
   onRemoveFromCart,
   onUpdateQuantity,
   onFilterProducts,
-  onNavigate
+  onNavigate,
+  onOrderComplete,
+  onCheckoutSessionUpdate,
+  cart
 }) {
   // Debug: Log props on mount
   useEffect(() => {
@@ -73,12 +76,28 @@ function FloatingChat({
     setIsLoading(true);
 
     try {
-      const response = await api.sendMessage(userMessage, sessionId);
+      const response = await api.sendMessage(userMessage, sessionId, cart);
 
+      // Handle checkout result — order placed successfully
+      if (response.checkoutResult?.action === 'order_complete') {
+        const order = response.checkoutResult.order;
+        if (onOrderComplete) onOrderComplete(order);
+        setMessages(prev => [...prev, {
+          role: 'assistant',
+          content: response.message,
+          timestamp: new Date().toISOString(),
+          products: [],
+          orderConfirmation: order
+        }]);
+        setIsLoading(false);
+        return;
+      }
 
-      // Show cart notification if cart was updated
-      if (response.cart) {
-        console.log('Cart updated:', response.cart);
+      // Navigate to checkout page when AI starts collecting checkout info
+      if (response.checkoutSession && response.checkoutSession.step !== 'idle') {
+        if (onNavigate) onNavigate('checkout');
+        // Pass collected info to parent so Checkout form can be pre-filled
+        if (onCheckoutSessionUpdate) onCheckoutSessionUpdate(response.checkoutSession);
       }
 
       const hasContent = (response.message && response.message.trim().length > 0) || (response.products && response.products.length > 0);
@@ -256,6 +275,27 @@ function FloatingChat({
                       </div>
                     )}
 
+                    {/* Order confirmation card */}
+                    {message.orderConfirmation && (
+                      <div className="mt-2 bg-green-50 border border-green-200 rounded-xl p-3 text-sm">
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="text-green-600 font-bold">✅ Order Placed!</span>
+                        </div>
+                        <div className="space-y-1 text-gray-700">
+                          <p><span className="font-semibold">Reference:</span> {message.orderConfirmation.orderReference}</p>
+                          <p><span className="font-semibold">Total:</span> {message.orderConfirmation.total?.toLocaleString()} ETB</p>
+                          <p><span className="font-semibold">Payment:</span> Cash on Delivery</p>
+                          <p><span className="font-semibold">Delivery to:</span> {message.orderConfirmation.deliveryAddress?.area}, {message.orderConfirmation.deliveryAddress?.region}</p>
+                        </div>
+                        <button
+                          onClick={() => onNavigate && onNavigate('trackOrder')}
+                          className="mt-2 w-full bg-jiji-green text-white text-xs py-1.5 rounded-lg hover:bg-green-700 transition"
+                        >
+                          Track Your Order
+                        </button>
+                      </div>
+                    )}
+
                     <p className="text-xs text-gray-400 mt-1 px-1">
                       {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </p>
@@ -278,7 +318,7 @@ function FloatingChat({
                     </div>
                     <span className="text-xs text-gray-400">Searching products…</span>
                   </div>
-                </div>
+t                </div>
               </div>
             )}
             <div ref={messagesEndRef} />
@@ -341,6 +381,8 @@ function FloatingChat({
           onUpdateQuantity={onUpdateQuantity}
           onFilterProducts={onFilterProducts}
           onNavigate={onNavigate}
+          onOrderComplete={onOrderComplete}
+          cart={cart}
           sessionId={sessionId}
         />
       )}

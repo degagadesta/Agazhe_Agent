@@ -50,10 +50,10 @@ class APIClient {
   }
 
   // Chat
-  async sendMessage(message, sessionId) {
+  async sendMessage(message, sessionId, cart = null) {
     return this.request('/chat/message', {
       method: 'POST',
-      body: JSON.stringify({ message, sessionId }),
+      body: JSON.stringify({ message, sessionId, cart }),
     });
   }
 
