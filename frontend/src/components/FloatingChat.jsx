@@ -1,9 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
 import {
   Send, Loader2, Bot, User, X, History, Trash2, Download,
-  Sparkles, Mic, MessageSquare
+  Sparkles, Mic, MessageSquare, AlertCircle, CheckCircle
 } from 'lucide-react';
-import api from '../services/api';
+import api, { API_BASE } from '../services/api';
 import { v4 as uuidv4 } from '../utils/uuid';
 import ProductCard from './ProductCard';
 import VoicePanel from './VoicePanelSimple';
@@ -32,6 +32,68 @@ function FloatingChat({
   }, []);
   const [mode, setMode] = useState('chat');
   const [selectedProduct, setSelectedProduct] = useState(null);
+
+  // ── Complaint state ──────────────────────────────────────────────────────
+  const [complaintStep, setComplaintStep] = useState('category'); // 'category' | 'details' | 'contact' | 'submitted'
+  const [complaintCategory, setComplaintCategory] = useState('');
+  const [complaintText, setComplaintText] = useState('');
+  const [complaintPhone, setComplaintPhone] = useState('');
+  const [complaintName, setComplaintName] = useState('');
+  const [complaintOrderRef, setComplaintOrderRef] = useState('');
+  const [complaintRef, setComplaintRef] = useState('');
+  const [complaintError, setComplaintError] = useState('');
+  const [complaintLoading, setComplaintLoading] = useState(false);
+
+  const COMPLAINT_CATEGORIES = [
+    { id: 'DELIVERY_PROBLEM', label: '🚚 Delivery Problem' },
+    { id: 'MISSING_ORDER', label: '📦 Missing Order' },
+    { id: 'DAMAGED_PRODUCT', label: '💔 Damaged Product' },
+    { id: 'INCORRECT_PRODUCT', label: '❌ Wrong Item Received' },
+    { id: 'PAYMENT_PROBLEM', label: '💳 Payment Issue' },
+    { id: 'REFUND_REQUEST', label: '💸 Refund Request' },
+    { id: 'PRODUCT_QUALITY', label: '⭐ Product Quality' },
+    { id: 'OTHER', label: '💬 Other' },
+  ];
+
+  const submitComplaint = async () => {
+    setComplaintError('');
+    if (!complaintPhone.trim()) { setComplaintError('Phone number is required'); return; }
+    if (!complaintText.trim()) { setComplaintError('Please describe your complaint'); return; }
+    setComplaintLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/complaints`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName: complaintName.trim(),
+          customerPhone: complaintPhone.trim(),
+          orderReference: complaintOrderRef.trim(),
+          category: complaintCategory || 'OTHER',
+          complaintText: complaintText.trim(),
+          escalationReason: 'Customer submitted via complaint form'
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) { setComplaintError(data.error || 'Failed to submit'); return; }
+      setComplaintRef(data.complaint?.complaintReference || '');
+      setComplaintStep('submitted');
+    } catch (e) {
+      setComplaintError('Could not connect to server. Make sure the backend is running.');
+    } finally {
+      setComplaintLoading(false);
+    }
+  };
+
+  const resetComplaint = () => {
+    setComplaintStep('category');
+    setComplaintCategory('');
+    setComplaintText('');
+    setComplaintPhone('');
+    setComplaintName('');
+    setComplaintOrderRef('');
+    setComplaintRef('');
+    setComplaintError('');
+  };
 
   const [sessionId] = useState(() => {
     const stored = localStorage.getItem('agazhe_session_id');
@@ -159,6 +221,7 @@ function FloatingChat({
           <div>
             <div className="flex items-center space-x-1.5">
               <h3 className="font-semibold tracking-wide">
+
                 {mode === 'voice' ? 'አጋዥ Voice Assistant' : 'አጋዥ AI Assistant'}
               </h3>
               <Sparkles className="w-3.5 h-3.5 text-yellow-200 animate-pulse" />
@@ -203,6 +266,13 @@ function FloatingChat({
         >
           <Mic className="w-3.5 h-3.5" />
           <span>Voice</span>
+        </button>
+        <button
+          onClick={() => { setMode('complaint'); resetComplaint(); }}
+          className={`flex-1 flex items-center justify-center space-x-1.5 py-2.5 text-xs font-medium transition-all duration-200 ${mode === 'complaint' ? 'text-red-500 border-b-2 border-red-500' : 'text-gray-400 hover:text-gray-600'}`}
+        >
+          <AlertCircle className="w-3.5 h-3.5" />
+          <span>Complaint</span>
         </button>
       </div>
 
@@ -371,6 +441,128 @@ t                </div>
             </div>
           </form>
         </>
+      )}
+
+      {/* Complaint panel */}
+      {mode === 'complaint' && (
+        <div className="flex-1 overflow-y-auto p-4 bg-gradient-to-b from-gray-50 to-white min-h-0">
+
+          {/* Step: submitted */}
+          {complaintStep === 'submitted' && (
+            <div className="flex flex-col items-center justify-center h-full text-center space-y-4 py-8">
+              <div className="bg-green-100 p-4 rounded-full">
+                <CheckCircle className="w-12 h-12 text-green-600" />
+              </div>
+              <h3 className="text-lg font-bold text-gray-900">Complaint Submitted!</h3>
+              <p className="text-gray-600 text-sm">Your complaint has been forwarded to our support team.</p>
+              <div className="bg-jiji-green text-white rounded-lg px-4 py-3 w-full">
+                <p className="text-xs opacity-80">Your complaint reference</p>
+                <p className="text-xl font-bold tracking-wide">{complaintRef}</p>
+              </div>
+              <p className="text-xs text-gray-500">Save this reference. You can ask the AI: <span className="italic">"Check my complaint {complaintRef}"</span></p>
+              <button onClick={resetComplaint} className="text-sm text-jiji-green hover:underline">Submit another complaint</button>
+            </div>
+          )}
+
+          {/* Step: category */}
+          {complaintStep === 'category' && (
+            <div className="space-y-4">
+              <div>
+                <h3 className="text-base font-bold text-gray-900 mb-1">File a Complaint</h3>
+                <p className="text-sm text-gray-500">Select the category that best describes your issue:</p>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {COMPLAINT_CATEGORIES.map(cat => (
+                  <button
+                    key={cat.id}
+                    onClick={() => { setComplaintCategory(cat.id); setComplaintStep('details'); }}
+                    className="text-left px-3 py-2.5 rounded-xl border border-gray-200 bg-white hover:border-jiji-green hover:bg-green-50 text-sm text-gray-700 transition-all duration-150"
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Step: details */}
+          {complaintStep === 'details' && (
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <button onClick={() => setComplaintStep('category')} className="text-gray-400 hover:text-gray-700 text-xs">← Back</button>
+                <span className="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded-full">
+                  {COMPLAINT_CATEGORIES.find(c => c.id === complaintCategory)?.label}
+                </span>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Describe your issue <span className="text-red-500">*</span></label>
+                <textarea
+                  value={complaintText}
+                  onChange={e => setComplaintText(e.target.value)}
+                  placeholder="Tell us exactly what happened..."
+                  rows={4}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-jiji-green focus:border-transparent resize-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Order Reference (optional)</label>
+                <input
+                  type="text"
+                  value={complaintOrderRef}
+                  onChange={e => setComplaintOrderRef(e.target.value)}
+                  placeholder="e.g. ORD-20261225-001"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-jiji-green"
+                />
+              </div>
+              <button
+                onClick={() => { if (complaintText.trim()) setComplaintStep('contact'); else setComplaintError('Please describe your complaint'); }}
+                className="w-full bg-jiji-green text-white py-2.5 rounded-lg font-medium text-sm hover:bg-green-700 transition"
+              >
+                Continue →
+              </button>
+              {complaintError && <p className="text-red-500 text-xs">{complaintError}</p>}
+            </div>
+          )}
+
+          {/* Step: contact */}
+          {complaintStep === 'contact' && (
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <button onClick={() => setComplaintStep('details')} className="text-gray-400 hover:text-gray-700 text-xs">← Back</button>
+                <span className="text-xs text-gray-500">Almost done — we need your contact info</span>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Your Name</label>
+                <input
+                  type="text"
+                  value={complaintName}
+                  onChange={e => setComplaintName(e.target.value)}
+                  placeholder="Abebe Kebede"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-jiji-green"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number <span className="text-red-500">*</span></label>
+                <input
+                  type="tel"
+                  value={complaintPhone}
+                  onChange={e => setComplaintPhone(e.target.value)}
+                  placeholder="0912345678"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-jiji-green"
+                />
+                <p className="text-xs text-gray-500 mt-1">Used to verify your complaint and send updates</p>
+              </div>
+              {complaintError && <p className="text-red-500 text-xs">{complaintError}</p>}
+              <button
+                onClick={submitComplaint}
+                disabled={complaintLoading}
+                className="w-full bg-red-500 hover:bg-red-600 disabled:bg-gray-400 text-white py-2.5 rounded-lg font-medium text-sm transition flex items-center justify-center gap-2"
+              >
+                {complaintLoading ? <><Loader2 className="w-4 h-4 animate-spin" /> Submitting...</> : '📨 Submit Complaint'}
+              </button>
+            </div>
+          )}
+        </div>
       )}
 
       {/* Voice panel */}

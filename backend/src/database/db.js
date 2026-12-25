@@ -118,5 +118,6 @@ class Database {
 // Export database instances
 export const ordersDB = new Database('orders.json');
 export const paymentsDB = new Database('payments.json');
+export const complaintsDB = new Database('complaints.json');
 
 export default Database;

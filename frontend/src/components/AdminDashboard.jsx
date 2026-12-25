@@ -1,34 +1,41 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, RefreshCw } from 'lucide-react';
+import { ArrowLeft, RefreshCw, Package, MessageSquare } from 'lucide-react';
 import StatsCards from './StatsCards';
 import OrdersTable from './OrdersTable';
 import OrderDetailsModal from './OrderDetailsModal';
-import { getDashboardStats, getAllOrders, updateOrderStatus, updatePaymentStatus } from '../services/adminApi';
+import ComplaintsTable from './ComplaintsTable';
+import ComplaintDetailsModal from './ComplaintDetailsModal';
+import {
+  getDashboardStats, getAllOrders, updateOrderStatus, updatePaymentStatus,
+  getAllComplaints, updateComplaintStatus, addComplaintResponse
+} from '../services/adminApi';
 
 const AdminDashboard = ({ onBack }) => {
+  const [tab, setTab] = useState('orders'); // 'orders' | 'complaints'
   const [stats, setStats] = useState({});
   const [orders, setOrders] = useState([]);
   const [filteredOrders, setFilteredOrders] = useState([]);
+  const [complaints, setComplaints] = useState([]);
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [selectedComplaint, setSelectedComplaint] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [filters, setFilters] = useState({
-    status: '',
-    paymentStatus: '',
-    search: ''
-  });
+  const [filters, setFilters] = useState({ status: '', paymentStatus: '', search: '' });
+  const [complaintFilters, setComplaintFilters] = useState({ status: '', category: '', search: '' });
 
   const loadDashboardData = async () => {
     setIsLoading(true);
     try {
-      const [statsData, ordersData] = await Promise.all([
+      const [statsData, ordersData, complaintsData] = await Promise.all([
         getDashboardStats(),
-        getAllOrders()
+        getAllOrders(),
+        getAllComplaints()
       ]);
       setStats(statsData);
       setOrders(ordersData);
       setFilteredOrders(ordersData);
-      // Close modal after reload so user sees fresh data
+      setComplaints(complaintsData);
       setSelectedOrder(null);
+      setSelectedComplaint(null);
     } catch (error) {
       console.error('Error loading dashboard data:', error);
     } finally {
@@ -36,79 +43,67 @@ const AdminDashboard = ({ onBack }) => {
     }
   };
 
-  useEffect(() => {
-    loadDashboardData();
-  }, []);
+  useEffect(() => { loadDashboardData(); }, []);
 
-  // Apply filters to orders
+  // Order filters
   useEffect(() => {
     let result = [...orders];
-
-    // Status filter
-    if (filters.status) {
-      result = result.filter(order => order.orderStatus === filters.status);
-    }
-
-    // Payment filter
-    if (filters.paymentStatus) {
-      result = result.filter(order => order.paymentStatus === filters.paymentStatus);
-    }
-
-    // Search filter
+    if (filters.status) result = result.filter(o => o.orderStatus === filters.status);
+    if (filters.paymentStatus) result = result.filter(o => o.paymentStatus === filters.paymentStatus);
     if (filters.search) {
-      const searchLower = filters.search.toLowerCase();
-      result = result.filter(order =>
-        order.orderReference.toLowerCase().includes(searchLower) ||
-        order.customerName.toLowerCase().includes(searchLower) ||
-        order.customerPhone.includes(searchLower)
+      const s = filters.search.toLowerCase();
+      result = result.filter(o =>
+        o.orderReference.toLowerCase().includes(s) ||
+        o.customerName.toLowerCase().includes(s) ||
+        o.customerPhone.includes(s)
       );
     }
-
     setFilteredOrders(result);
   }, [filters, orders]);
 
-  const handleStatusFilter = (status) => {
-    setFilters(prev => ({ ...prev, status }));
-  };
-
-  const handlePaymentFilter = (paymentStatus) => {
-    setFilters(prev => ({ ...prev, paymentStatus }));
-  };
-
-  const handleSearch = (search) => {
-    setFilters(prev => ({ ...prev, search }));
-  };
-
-  const handleViewOrder = (order) => {
-    setSelectedOrder(order);
-  };
-
-  const handleCloseModal = () => {
-    setSelectedOrder(null);
-  };
+  // Complaint filters (client-side)
+  const filteredComplaints = (() => {
+    let result = [...complaints];
+    const f = complaintFilters;
+    if (f.status) result = result.filter(c => c.status === f.status);
+    if (f.category) result = result.filter(c => c.category === f.category);
+    if (f.search) {
+      const s = f.search.toLowerCase();
+      result = result.filter(c =>
+        c.complaintReference.toLowerCase().includes(s) ||
+        c.customerPhone.includes(s) ||
+        (c.customerName || '').toLowerCase().includes(s)
+      );
+    }
+    return result;
+  })();
 
   const handleUpdateStatus = async (orderReference, status, note) => {
     try {
       await updateOrderStatus(orderReference, status, note);
       await loadDashboardData();
-    } catch (error) {
-      console.error('Error updating order status:', error);
-      throw error;
-    }
+    } catch (error) { throw error; }
   };
 
   const handleUpdatePayment = async (orderReference, paymentStatus) => {
     try {
       await updatePaymentStatus(orderReference, paymentStatus);
       await loadDashboardData();
-    } catch (error) {
-      console.error('Error updating payment status:', error);
-      throw error;
-    }
+    } catch (error) { throw error; }
   };
 
-  const handleRefresh = () => {
-    loadDashboardData();
+  const handleComplaintStatus = async (ref, status) => {
+    try {
+      await updateComplaintStatus(ref, status);
+      await loadDashboardData();
+    } catch (error) { console.error(error); }
+  };
+
+  const handleComplaintResponse = async (ref, responseText, internalNote) => {
+    try {
+      await addComplaintResponse(ref, responseText, internalNote);
+      await loadDashboardData();
+    } catch (error) { throw error; }
   };
 
   if (isLoading) {
@@ -129,23 +124,36 @@ const AdminDashboard = ({ onBack }) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <button
-                onClick={onBack}
-                className="text-gray-600 hover:text-gray-900 p-2 rounded-full hover:bg-gray-100"
-              >
+              <button onClick={onBack} className="text-gray-600 hover:text-gray-900 p-2 rounded-full hover:bg-gray-100">
                 <ArrowLeft className="w-6 h-6" />
               </button>
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
-                <p className="text-sm text-gray-600 mt-1">Manage orders and monitor performance</p>
+                <p className="text-sm text-gray-600 mt-1">Manage orders and complaints</p>
               </div>
             </div>
+            <button onClick={loadDashboardData} className="flex items-center gap-2 px-4 py-2 bg-jiji-green text-white rounded-lg hover:bg-green-700 transition-colors">
+              <RefreshCw className="w-4 h-4" /> Refresh
+            </button>
+          </div>
+
+          {/* Tabs */}
+          <div className="flex gap-1 mt-4">
             <button
-              onClick={handleRefresh}
-              className="flex items-center gap-2 px-4 py-2 bg-jiji-green text-white rounded-lg hover:bg-green-700 transition-colors"
+              onClick={() => setTab('orders')}
+              className={`flex items-center gap-2 px-4 py-2 rounded-t-lg text-sm font-medium transition ${
+                tab === 'orders' ? 'bg-jiji-green text-white' : 'text-gray-600 hover:bg-gray-100'
+              }`}
             >
-              <RefreshCw className="w-4 h-4" />
-              Refresh
+              <Package className="w-4 h-4" /> Orders ({filteredOrders.length})
+            </button>
+            <button
+              onClick={() => setTab('complaints')}
+              className={`flex items-center gap-2 px-4 py-2 rounded-t-lg text-sm font-medium transition ${
+                tab === 'complaints' ? 'bg-jiji-green text-white' : 'text-gray-600 hover:bg-gray-100'
+              }`}
+            >
+              <MessageSquare className="w-4 h-4" /> Complaints ({complaints.filter(c => ['open','in_review'].includes(c.status)).length} open)
             </button>
           </div>
         </div>
@@ -153,26 +161,46 @@ const AdminDashboard = ({ onBack }) => {
 
       {/* Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Stats Cards */}
-        <StatsCards stats={stats} />
+        {tab === 'orders' && (
+          <>
+            <StatsCards stats={stats} />
+            <OrdersTable
+              orders={filteredOrders}
+              onViewOrder={setSelectedOrder}
+              onStatusFilter={(status) => setFilters(p => ({ ...p, status }))}
+              onPaymentFilter={(paymentStatus) => setFilters(p => ({ ...p, paymentStatus }))}
+              onSearch={(search) => setFilters(p => ({ ...p, search }))}
+            />
+          </>
+        )}
 
-        {/* Orders Table */}
-        <OrdersTable
-          orders={filteredOrders}
-          onViewOrder={handleViewOrder}
-          onStatusFilter={handleStatusFilter}
-          onPaymentFilter={handlePaymentFilter}
-          onSearch={handleSearch}
-        />
+        {tab === 'complaints' && (
+          <ComplaintsTable
+            complaints={filteredComplaints}
+            onViewComplaint={setSelectedComplaint}
+            onStatusFilter={(status) => setComplaintFilters(p => ({ ...p, status }))}
+            onCategoryFilter={(category) => setComplaintFilters(p => ({ ...p, category }))}
+            onSearch={(search) => setComplaintFilters(p => ({ ...p, search }))}
+          />
+        )}
       </div>
 
-      {/* Order Details Modal */}
+      {/* Modals */}
       {selectedOrder && (
         <OrderDetailsModal
           order={selectedOrder}
-          onClose={handleCloseModal}
+          onClose={() => setSelectedOrder(null)}
           onUpdateStatus={handleUpdateStatus}
           onUpdatePayment={handleUpdatePayment}
+        />
+      )}
+
+      {selectedComplaint && (
+        <ComplaintDetailsModal
+          complaint={selectedComplaint}
+          onClose={() => setSelectedComplaint(null)}
+          onUpdateStatus={handleComplaintStatus}
+          onResponse={handleComplaintResponse}
         />
       )}
     </div>
