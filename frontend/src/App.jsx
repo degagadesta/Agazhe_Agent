@@ -6,8 +6,6 @@ import FloatingAssistant from './components/FloatingAssistant';
 import Checkout from './components/Checkout';
 import OrderTracking from './components/OrderTracking';
 import AdminDashboard from './components/AdminDashboard';
-import ComplaintModal from './components/ComplaintModal';
-import AdminPanel from './components/AdminPanel';
 import { mockProducts } from './data/mockData';
 import { shuffleArray } from './utils/uuid';
 
@@ -36,8 +34,6 @@ function App() {
     localStorage.setItem('agazhe_session_id', newId);
     return newId;
   });
-
-  const [showComplaint, setShowComplaint] = useState(false);
 
   const TAX_RATE = 0.15; // 15% tax
 
@@ -152,7 +148,6 @@ function App() {
   const navigate = (newView) => {
     setView(newView);
     if (newView === 'admin') window.history.pushState({}, '', '/admin');
-    else if (newView === 'adminComplaints') window.history.pushState({}, '', '/admin/complaints');
     else if (newView === 'trackOrder') window.history.pushState({}, '', '/track');
     else window.history.pushState({}, '', '/');
   };
@@ -232,12 +227,15 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header
-        cartItemCount={cart.items.reduce((sum, item) => sum + item.quantity, 0)}
-        onCartClick={() => setShowCart(!showCart)}
-        onSearch={handleSearch}
-        onNavigate={navigate}
-      />
+      {/* Admin gets its own header — hide the main nav */}
+      {view !== 'admin' && (
+        <Header
+          cartItemCount={cart.items.reduce((sum, item) => sum + item.quantity, 0)}
+          onCartClick={() => setShowCart(!showCart)}
+          onSearch={handleSearch}
+          onNavigate={navigate}
+        />
+      )}
 
       {/* Full-width views — outside the grid */}
       {view === 'checkout' && (
@@ -261,12 +259,8 @@ function App() {
         <AdminDashboard onBack={() => navigate('home')} />
       )}
 
-      {view === 'adminComplaints' && (
-        <AdminPanel onBack={() => navigate('home')} />
-      )}
-
       {/* Normal grid layout for home / products / productDetail */}
-      {view !== 'checkout' && view !== 'trackOrder' && view !== 'admin' && view !== 'adminComplaints' && (
+      {view !== 'checkout' && view !== 'trackOrder' && view !== 'admin' && (
         <div className="container mx-auto px-4 py-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Main Content */}
@@ -455,34 +449,20 @@ function App() {
       )} {/* end normal grid */}
 
       {/* Floating AI Assistant */}
-      {/* Complaint button */}
-      <button
-        onClick={() => setShowComplaint(true)}
-        className="fixed bottom-24 right-6 z-40 bg-orange-500 hover:bg-orange-600 text-white text-xs font-medium px-3 py-2 rounded-full shadow-lg transition-all duration-200 hover:scale-105"
-        title="File a complaint"
-      >
-        Complaint
-      </button>
-
-      {showComplaint && (
-        <ComplaintModal
-          onClose={() => setShowComplaint(false)}
-          sessionId={sessionId}
+      {/* Floating AI Assistant — hidden on admin */}
+      {view !== 'admin' && (
+        <FloatingAssistant
+          onNavigate={navigate}
+          onAddToCart={handleAddToCart}
+          onRemoveFromCart={handleRemoveFromCart}
+          onUpdateQuantity={handleUpdateQuantity}
+          onViewProduct={handleViewProductDetail}
+          onFilterProducts={handleFilterProducts}
+          onOrderComplete={handleOrderComplete}
+          onCheckoutSessionUpdate={handleCheckoutSessionUpdate}
+          cart={cart}
         />
       )}
-
-      {/* Floating AI Assistant */}
-      <FloatingAssistant
-        onNavigate={navigate}
-        onAddToCart={handleAddToCart}
-        onRemoveFromCart={handleRemoveFromCart}
-        onUpdateQuantity={handleUpdateQuantity}
-        onViewProduct={handleViewProductDetail}
-        onFilterProducts={handleFilterProducts}
-        onOrderComplete={handleOrderComplete}
-        onCheckoutSessionUpdate={handleCheckoutSessionUpdate}
-        cart={cart}
-      />
     </div>
   );
 }
