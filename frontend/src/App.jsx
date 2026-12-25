@@ -120,8 +120,25 @@ function App() {
   };
 
   const handleOrderComplete = (order) => {
-    // Clear cart after successful order
+    // Clear cart after successful order (voice or form checkout)
     setCart({ items: [], total: 0, subtotal: 0, tax: 0 });
+    // If order came from AI voice/chat (has orderReference), store it for display
+    if (order?.orderReference) {
+      setLastOrder(order);
+    }
+  };
+
+  const [lastOrder, setLastOrder] = useState(null);
+  const [checkoutPrefill, setCheckoutPrefill] = useState(null);
+
+  const handleCheckoutSessionUpdate = (session) => {
+    // Map AI checkout session into the prefill shape Checkout.jsx expects
+    setCheckoutPrefill({
+      customerName: session.customerName || '',
+      customerPhone: session.customerPhone || '',
+      customerEmail: session.customerEmail || '',
+      deliveryAddress: session.deliveryAddress || { region: 'Addis Ababa', area: '', street: '', instructions: '' }
+    });
   };
 
   const handleBackFromCheckout = () => {
@@ -224,6 +241,7 @@ function App() {
             cart={cart}
             onBack={handleBackFromCheckout}
             onOrderComplete={handleOrderComplete}
+            prefill={checkoutPrefill}
           />
         </div>
       )}
@@ -435,6 +453,9 @@ function App() {
         onUpdateQuantity={handleUpdateQuantity}
         onViewProduct={handleViewProductDetail}
         onFilterProducts={handleFilterProducts}
+        onOrderComplete={handleOrderComplete}
+        onCheckoutSessionUpdate={handleCheckoutSessionUpdate}
+        cart={cart}
       />
     </div>
   );

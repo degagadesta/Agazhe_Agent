@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ChevronRight, ShoppingCart } from 'lucide-react';
 import CheckoutForm from './CheckoutForm';
 import PaymentMethodSelector from './PaymentMethodSelector';
@@ -6,13 +6,34 @@ import OrderSummary from './OrderSummary';
 import OrderConfirmation from './OrderConfirmation';
 import { api } from '../services/api';
 
-function Checkout({ cart, onBack, onOrderComplete }) {
-  const [step, setStep] = useState(1); // 1: Info, 2: Payment, 3: Confirmation
+function Checkout({ cart, onBack, onOrderComplete, prefill }) {
+  const [step, setStep] = useState(1);
   const [customerInfo, setCustomerInfo] = useState(null);
   const [paymentInfo, setPaymentInfo] = useState(null);
   const [order, setOrder] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  // When prefill arrives from AI checkout session, auto-advance if all fields collected
+  useEffect(() => {
+    if (!prefill) return;
+    const { customerName, customerPhone, deliveryAddress } = prefill;
+    if (
+      customerName &&
+      customerPhone &&
+      deliveryAddress?.area &&
+      deliveryAddress?.street
+    ) {
+      // All required fields collected — set customerInfo and jump to payment step
+      setCustomerInfo({
+        customerName,
+        customerPhone,
+        customerEmail: prefill.customerEmail || '',
+        deliveryAddress
+      });
+      setStep(2);
+    }
+  }, [prefill]);
 
   const steps = [
     { number: 1, name: 'Information', active: step >= 1 },
@@ -157,6 +178,7 @@ function Checkout({ cart, onBack, onOrderComplete }) {
               <CheckoutForm
                 onSubmit={handleCustomerInfoSubmit}
                 isSubmitting={isSubmitting}
+                prefill={prefill}
               />
             </div>
           )}
