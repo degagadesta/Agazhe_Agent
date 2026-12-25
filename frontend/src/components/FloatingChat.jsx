@@ -5,17 +5,18 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import { v4 as uuidv4 } from '../utils/uuid';
+import ProductCard from './ProductCard';
 
 import VoicePanel from './VoicePanelSimple';
 
-function FloatingChat({ 
-  onClose, 
-  onViewProduct, 
-  onAddToCart, 
+function FloatingChat({
+  onClose,
+  onViewProduct,
+  onAddToCart,
   onRemoveFromCart,
   onUpdateQuantity,
-  onFilterProducts, 
-  onNavigate 
+  onFilterProducts,
+  onNavigate
 }) {
   // Debug: Log props on mount
   useEffect(() => {
@@ -61,30 +62,6 @@ function FloatingChat({
   useEffect(() => {
     localStorage.setItem('chatHistory', JSON.stringify(messages));
   }, [messages]);
-
-  const handleViewDetails = (product) => {
-    console.log('handleViewDetails called with:', product);
-    // Use the existing navigation system
-    if (onSelectProduct) {
-      console.log('Calling onSelectProduct with product.id:', product.id);
-      onSelectProduct(product.id);
-    }
-    // Close the chat
-    onClose();
-  };
-
-  const handleAddToCart = (product) => {
-    // Use the existing add to cart function
-    if (onAddToCart) {
-      onAddToCart(product.id, 1);
-    }
-    // Show confirmation in chat
-    setMessages(prev => [...prev, {
-      role: 'assistant',
-      content: `✅ Added ${product.name} to your cart!`,
-      timestamp: new Date().toISOString()
-    }]);
-  };
 
   const sendMessage = async (e) => {
     e.preventDefault();
@@ -233,18 +210,16 @@ function FloatingChat({
             {messages.map((message, index) => (
               <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className={`flex space-x-2 max-w-[85%] ${message.role === 'user' ? 'flex-row-reverse space-x-reverse' : ''}`}>
-                  <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center shadow-md ${
-                    message.role === 'user' ? 'bg-gradient-to-br from-orange-500 to-red-500' : 'bg-gradient-to-br from-gray-700 to-gray-900'
-                  }`}>
+                  <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center shadow-md ${message.role === 'user' ? 'bg-gradient-to-br from-orange-500 to-red-500' : 'bg-gradient-to-br from-gray-700 to-gray-900'
+                    }`}>
                     {message.role === 'user' ? <User className="w-4 h-4 text-white" /> : <Bot className="w-4 h-4 text-white" />}
                   </div>
                   <div>
 
-                    <div className={`rounded-2xl px-3.5 py-2.5 ${
-                      message.role === 'user'
-                        ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg shadow-orange-200'
-                        : 'bg-white text-gray-800 shadow-md border border-gray-100'
-                    }`}>
+                    <div className={`rounded-2xl px-3.5 py-2.5 ${message.role === 'user'
+                      ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg shadow-orange-200'
+                      : 'bg-white text-gray-800 shadow-md border border-gray-100'
+                      }`}>
                       <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
                     </div>
 
@@ -256,8 +231,21 @@ function FloatingChat({
                             key={product.id}
                             product={product}
                             compact={true}
-                            onViewDetails={handleViewDetails}
-                            onAddToCart={handleAddToCart}
+                            onViewDetails={() => {
+                              console.log('View button clicked, product:', product.id);
+                              console.log('onViewProduct exists?', !!onViewProduct);
+                              if (onViewProduct) {
+                                onViewProduct(product.id);
+                                onClose();
+                              }
+                            }}
+                            onAddToCart={() => {
+                              console.log('Add to cart clicked, product:', product.id);
+                              console.log('onAddToCart exists?', !!onAddToCart);
+                              if (onAddToCart) {
+                                onAddToCart(product.id, 1);
+                              }
+                            }}
                           />
                         ))}
                       </div>
@@ -341,7 +329,7 @@ function FloatingChat({
 
       {/* Voice panel */}
       {mode === 'voice' && (
-        <VoicePanel 
+        <VoicePanel
           onAddToCart={onAddToCart}
           onRemoveFromCart={onRemoveFromCart}
           onUpdateQuantity={onUpdateQuantity}
