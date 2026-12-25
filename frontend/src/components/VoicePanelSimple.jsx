@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Mic, MicOff, Volume2, VolumeX, Globe, Loader } from 'lucide-react';
+import { Mic, MicOff, Volume2, VolumeX, Globe, Loader, Pause, Play, RotateCcw } from 'lucide-react';
 import { API_BASE } from '../services/api';
 
 function VoicePanel({ 
@@ -50,6 +50,13 @@ function VoicePanel({
   const playbackQueueRef = useRef([]);
   const isPlayingRef = useRef(false);
   const transcriptEndRef = useRef(null);
+
+  // Step 1 — refs to control the currently playing chunk
+  const currentSourceRef = useRef(null);
+  const currentCtxRef = useRef(null);
+  const [isPaused, setIsPaused] = useState(false);
+  const isPausedRef = useRef(false); // ref mirror so closures always see current value
+  const [isSpeaking, setIsSpeaking] = useState(false);
 
   // Execute function calls from Gemini
   const executeFunctionCall = async (functionCall) => {
@@ -440,12 +447,18 @@ function VoicePanel({
   const playAudioChunk = async (base64Audio) => {
     if (isMuted) return;
     playbackQueueRef.current.push(base64Audio);
-    if (!isPlayingRef.current) processPlaybackQueue();
+    // use ref — not state — so closure always sees current value
+    if (!isPlayingRef.current && !isPausedRef.current) processPlaybackQueue();
   };
 
   const processPlaybackQueue = async () => {
-    if (!playbackQueueRef.current.length) { isPlayingRef.current = false; return; }
+    if (!playbackQueueRef.current.length || isPausedRef.current) {
+      isPlayingRef.current = false;
+      setIsSpeaking(false);
+      return;
+    }
     isPlayingRef.current = true;
+    setIsSpeaking(true);
     const base64Audio = playbackQueueRef.current.shift();
     try {
       const binary = atob(base64Audio);
@@ -459,9 +472,76 @@ function VoicePanel({
       const src = ctx.createBufferSource();
       src.buffer = buf;
       src.connect(ctx.destination);
-      src.onended = () => { ctx.close(); processPlaybackQueue(); };
+      currentSourceRef.current = src;
+      currentCtxRef.current = ctx;
+      src.onended = () => {
+        currentSourceRef.current = null;
+        currentCtxRef.current = null;
+        ctx.close();
+        processPlaybackQueue(); // closure-safe because it checks isPausedRef
+      };
       src.start();
     } catch { processPlaybackQueue(); }
+  };
+
+  // Step 3 — pause: stop current chunk + clear queue
+  const pauseAudio = () => {
+    isPausedRef.current = true;
+    setIsPaused(true);
+    try { currentSourceRef.current?.stop(); } catch {}
+    currentSourceRef.current = null;
+    currentCtxRef.current?.close().catch(() => {});
+    currentCtxRef.current = null;
+    playbackQueueRef.current = [];
+    isPlayingRef.current = false;
+    setIsSpeaking(false);
+  };
+
+  // Step 4 — resume: clear flag; new chunks will play
+  const resumeAudio = () => {
+    isPausedRef.current = false;
+    setIsPaused(false);
+  };
+
+  const togglePause = () => {
+    if (isPausedRef.current) resumeAudio();
+    else pauseAudio();
+  };
+
+  // Restart — stop everything, reset state, reconnect fresh
+  const restartSession = () => {
+    // Stop audio immediately
+    isPausedRef.current = true;
+    try { currentSourceRef.current?.stop(); } catch {}
+    currentSourceRef.current = null;
+    currentCtxRef.current?.close().catch(() => {});
+    currentCtxRef.current = null;
+    playbackQueueRef.current = [];
+    isPlayingRef.current = false;
+
+    // Stop mic if recording
+    audioStreamRef.current?.getTracks().forEach(t => t.stop());
+    audioStreamRef.current = null;
+    processorRef.current?.disconnect();
+    processorRef.current = null;
+    audioContextRef.current?.close().catch(() => {});
+    audioContextRef.current = null;
+
+    // Close WebSocket
+    wsRef.current?.close();
+    wsRef.current = null;
+
+    // Reset all state
+    setIsConnected(false);
+    setIsRecording(false);
+    setIsSpeaking(false);
+    setIsPaused(false);
+    isPausedRef.current = false;
+    setTranscript([]);
+    setStatus('Restarting...');
+
+    // Reconnect after a short delay
+    setTimeout(() => connectToGemini(), 300);
   };
 
   const cleanup = () => {
@@ -518,6 +598,27 @@ function VoicePanel({
             <span>{language === 'en' ? 'EN' : 'አማ'}</span>
           </button>
 
+          {/* Pause/Resume button */}
+          {(isSpeaking || isPaused) ? (
+            <button
+              onClick={togglePause}
+              title={isPaused ? 'Resume' : 'Pause AI'}
+              className={`p-3 rounded-full shadow-md transition hover:scale-110 ${
+                isPaused
+                  ? 'bg-green-500 hover:bg-green-600'
+                  : 'bg-orange-400 hover:bg-orange-500'
+              }`}
+            >
+              {isPaused
+                ? <Play className="w-5 h-5 text-white" />
+                : <Pause className="w-5 h-5 text-white" />
+              }
+            </button>
+          ) : (
+            <div className="w-11" />
+          )}
+
+          {/* Main mic button */}
           <button
             onClick={isRecording ? stopRecording : startRecording}
             disabled={!isConnected}
@@ -528,13 +629,32 @@ function VoicePanel({
             {isRecording ? <MicOff className="w-7 h-7 text-white" /> : <Mic className="w-7 h-7 text-white" />}
           </button>
 
+          {/* Restart button */}
+          <button
+            onClick={restartSession}
+            title="Restart — clear conversation and reconnect"
+            className="p-2.5 rounded-full bg-gray-100 hover:bg-red-100 text-gray-400 hover:text-red-500 transition hover:scale-110"
+          >
+            <RotateCcw className="w-4 h-4" />
+          </button>
+
           <button onClick={() => setIsMuted(m => !m)} className="text-gray-400 hover:text-gray-700">
             {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
           </button>
         </div>
         
         <p className="text-center text-xs text-gray-500">
-          {isConnected ? (isRecording ? '🎤 Listening...' : 'Tap mic to speak') : status}
+          {isConnected
+            ? isPaused
+              ? '⏸ Paused — tap ▶ to resume'
+              : isSpeaking
+              ? '🔊 Speaking…'
+              : isRecording
+              ? '🎤 Listening...'
+              : 'Tap mic to speak'
+            : status === 'Restarting...'
+            ? '🔄 Restarting...'
+            : status}
         </p>
         <p className="text-center text-xs text-jiji-green font-medium mt-1">✨ Gemini Voice</p>
         <p className="text-center text-xs text-gray-400">Products appear on main page</p>
