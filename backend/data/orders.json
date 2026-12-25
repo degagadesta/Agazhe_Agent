@@ -83,5 +83,45 @@
     "cancelReason": "",
     "createdAt": "2026-12-25T11:08:22.917Z",
     "updatedAt": "2026-12-25T11:09:33.051Z"
+  },
+  {
+    "id": 3,
+    "orderReference": "ORD-20261225-806",
+    "customerName": "kebede zeleke",
+    "customerPhone": "+251911388813",
+    "customerEmail": "teshomeamenreg@gmail.com",
+    "deliveryAddress": {
+      "region": "Addis Ababa",
+      "city": "Addis Ababa",
+      "area": "bole",
+      "street": "skyhotel",
+      "instructions": ""
+    },
+    "items": [
+      {
+        "productId": 54,
+        "productName": "Dell Inspiron 15",
+        "unitPrice": 90000,
+        "quantity": 1,
+        "subtotal": 90000
+      }
+    ],
+    "subtotal": 90000,
+    "deliveryFee": 500,
+    "total": 90500,
+    "paymentMethod": "COD",
+    "paymentStatus": "UNPAID",
+    "orderStatus": "PENDING",
+    "statusHistory": [
+      {
+        "status": "PENDING",
+        "timestamp": "2026-12-25T12:27:45.980Z",
+        "note": "Order placed"
+      }
+    ],
+    "notes": "",
+    "cancelReason": "",
+    "createdAt": "2026-12-25T12:27:45.986Z",
+    "updatedAt": "2026-12-25T12:27:45.986Z"
   }
 ]

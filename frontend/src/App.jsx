@@ -12,7 +12,13 @@ import { shuffleArray } from './utils/uuid';
 function App() {
   const [cart, setCart] = useState({ items: [], total: 0, subtotal: 0, tax: 0 });
   const [showCart, setShowCart] = useState(false);
-  const [view, setView] = useState('home'); // 'home', 'products', 'productDetail', 'checkout', 'trackOrder', 'admin'
+  const [view, setView] = useState(() => {
+    // Support direct URL access: /admin, /track
+    const path = window.location.pathname;
+    if (path === '/admin') return 'admin';
+    if (path === '/track') return 'trackOrder';
+    return 'home';
+  });
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -103,13 +109,13 @@ function App() {
   const handleViewProductDetail = (productId) => {
     const product = mockProducts.find(p => p.id === productId);
     setSelectedProduct(product);
-    setView('productDetail');
+    navigate('productDetail');
   };
 
   const handleCheckout = () => {
     if (cart.items.length > 0) {
       setShowCart(false);
-      setView('checkout');
+      navigate('checkout');
     }
   };
 
@@ -119,19 +125,26 @@ function App() {
   };
 
   const handleBackFromCheckout = () => {
-    setView('home');
+    navigate('home');
+  };
+
+  const navigate = (newView) => {
+    setView(newView);
+    if (newView === 'admin') window.history.pushState({}, '', '/admin');
+    else if (newView === 'trackOrder') window.history.pushState({}, '', '/track');
+    else window.history.pushState({}, '', '/');
   };
 
   const handleSearch = (query) => {
     setSearchQuery(query);
-    setView('products');
+    navigate('products');
   };
 
   const handleCategoryFilter = (category) => {
     setSelectedCategory(category);
     setFilterLabel('');
     setFilteredProductsList(mockProducts);
-    setView('products');
+    navigate('products');
   };
 
   // Handle filtering products from voice/chat assistant
@@ -153,7 +166,7 @@ function App() {
     setFilterLabel(label);
     setSelectedCategory('All');
     setSearchQuery('');
-    setView('products');
+    navigate('products');
     
     console.log('✅ ✅ ✅ State updated! New values:', {
       newView: 'products',
@@ -201,7 +214,7 @@ function App() {
         cartItemCount={cart.items.reduce((sum, item) => sum + item.quantity, 0)}
         onCartClick={() => setShowCart(!showCart)}
         onSearch={handleSearch}
-        onNavigate={setView}
+        onNavigate={navigate}
       />
 
       {/* Full-width views — outside the grid */}
@@ -217,12 +230,12 @@ function App() {
 
       {view === 'trackOrder' && (
         <div className="container mx-auto px-4 py-6">
-          <OrderTracking onBack={() => setView('home')} />
+          <OrderTracking onBack={() => navigate('home')} />
         </div>
       )}
 
       {view === 'admin' && (
-        <AdminDashboard onBack={() => setView('home')} />
+        <AdminDashboard onBack={() => navigate('home')} />
       )}
 
       {/* Normal grid layout for home / products / productDetail */}
@@ -321,7 +334,7 @@ function App() {
             {view === 'productDetail' && selectedProduct && (
               <div className="bg-white rounded-lg shadow-lg overflow-hidden">
                 <button
-                  onClick={() => setView('products')}
+                  onClick={() => navigate('products')}
                   className="m-4 text-gray-600 hover:text-gray-800 flex items-center"
                 >
                   <span className="mr-2">←</span> Back to products
@@ -416,7 +429,7 @@ function App() {
 
       {/* Floating AI Assistant */}
       <FloatingAssistant
-        onNavigate={setView}
+        onNavigate={navigate}
         onAddToCart={handleAddToCart}
         onRemoveFromCart={handleRemoveFromCart}
         onUpdateQuantity={handleUpdateQuantity}
